@@ -1,0 +1,33 @@
+# Data licenses
+
+The code in this project is MIT-licensed (see `LICENSE`). The generated files in `data/` (and their base64 copies
+in `data/js/`) are derived from the sources below and carry their licenses. If you share `data/`, keep this file and
+the attributions.
+
+| Source | Used for | License | Attribution |
+|---|---|---|---|
+| Westminster Leningrad Codex (WLC) | Hebrew text | Public domain | — |
+| Open Scriptures Hebrew Bible (OSHB / morphhb), https://github.com/openscriptures/morphhb | Hebrew lemma + morphology tags, `wlc/VerseMap.xml` versification table | CC BY 4.0 | "Open Scriptures Hebrew Bible Project" |
+| Open Scriptures HebrewLexicon, `HebrewStrong.xml`, https://github.com/openscriptures/HebrewLexicon | Hebrew headwords, transliteration, pronunciation, glosses | CC BY 4.0 (the underlying Strong's dictionary text is public domain) | "Open Scriptures Hebrew Bible Project" |
+| unfoldingWord® Greek New Testament (UGNT), https://git.door43.org/unfoldingWord/UGNT | Greek text, lemma, Strong's, morphology | CC BY-SA 4.0 | "unfoldingWord® Greek New Testament, CC BY-SA 4.0, unfoldingWord" |
+| OpenBible.info cross-references (2016-02-01), https://www.openbible.info/labs/cross-references/ | Cross-reference graph | CC BY | "OpenBible.info" |
+| Syriac Peshitta NT: British and Foreign Bible Society 1905 edition, distributed by CrossWire Bible Society as SWORD module `Peshitta` v2.0, https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Peshitta.zip | Syriac verse text and word index | Public domain (module `.conf`: `DistributionLicense=Public Domain`, "Public Domain. Courtesy John Richards.") | "Peshitta, British and Foreign Bible Society 1905; SWORD module by CrossWire Bible Society" (courtesy, not required) |
+| King James Version (via `thiagobodruk/bible` `en_kjv.json`, https://github.com/thiagobodruk/bible) | English verse text and English search; verse text quoted in the centrality reports | Public domain (in the UK the KJV is under Crown letters patent) | — |
+
+Which `data/` files inherit which license:
+
+| File | Derived from | License |
+|---|---|---|
+| `crossrefs.json.gz` | OpenBible | CC BY |
+| `lemma_index`, `strongs_index`, `morph_index`, `prefix_trie`, `surface`, `verse_surface` | morphhb/WLC + UGNT | CC BY 4.0 (Hebrew part) and CC BY-SA 4.0 (Greek part); treat the files as CC BY-SA 4.0 |
+| `heb_surface_index`, `heb_form_strongs`, `heb_versemap` | morphhb/WLC | CC BY 4.0 |
+| `heb_lemma_words` | HebrewLexicon | CC BY 4.0 |
+| `greek_words` | UGNT | CC BY-SA 4.0 |
+| `translit_index` | HebrewLexicon + morphhb + UGNT | CC BY-SA 4.0 |
+| `syr_verse_text`, `syr_surface_index` | CrossWire 1905 Peshitta | Public domain |
+| `syr_greek_links` | Peshitta (public domain) × UGNT Strong's numbers (statistical co-occurrence) | CC BY-SA 4.0 (derived from UGNT) |
+| `kjv` | King James Version | Public domain |
+| `centrality` | computed from the OpenBible graph; community labels written for this project | CC BY (OpenBible attribution) |
+| `data/js/*.js` | byte-for-byte base64 copies of the files above | same as the matching `.json.gz` |
+
+The KJV text is used in the app (English line and English search) and quoted in the centrality reports in `docs/`.

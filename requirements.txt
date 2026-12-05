@@ -1,0 +1,2 @@
+requests>=2.20      # src/build_index.py
+pysword>=0.2.8      # src/build_peshitta.py (reads the CrossWire SWORD module)

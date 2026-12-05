@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Raw downloads (build caches live in /tmp/morphhb and /tmp/ugnt; keep stray copies out of the repo)
+cross_references.txt
+morphhb/
+ugnt/
+*.usfm
+*.xml
+
