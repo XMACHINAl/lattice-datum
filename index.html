@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Lattice Datum: Hebrew, Greek, Syriac and English search with a cross-reference graph</title>
+<style>
+  :root { --bg:#f7f6f2; --panel:#fff; --fg:#1f2328; --mut:#6b7280; --line:#e2e0da; --acc:#2563eb; --accbg:#e8effd; --warn:#a16207; --warnbg:#fef9e7; --err:#c53030;
+    --edge:#94a3b8; --nodeStroke:#fff; --text:#1f2328; --tipbg:#111827; --tipfg:#f9fafb; --syr:#1e40af; --orig:#374151; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14161a; --panel:#1b1e23; --fg:#e5e7eb; --mut:#9ca3af; --line:#2d3139; --acc:#60a5fa; --accbg:#1e2a3d; --warn:#facc15; --warnbg:#2a2412; --err:#f87171;
+      --edge:#64748b; --nodeStroke:#1b1e23; --text:#e5e7eb; --tipbg:#f3f4f6; --tipfg:#111827; --syr:#93c5fd; --orig:#cbd5e1; }
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--fg); display:flex; flex-direction:column; }
+  [hidden] { display:none !important; }
+  .heb { font-family:'SBL Hebrew','Ezra SIL','Noto Serif Hebrew','Noto Sans Hebrew','Taamey Frank CLM','Cardo','Times New Roman',serif; font-size:1.12em; }
+  .grc { font-family:'SBL Greek','Gentium Plus','Gentium Book Plus','Noto Serif','Cardo','Times New Roman',serif; }
+  .syr { font-family:'Noto Sans Syriac','Noto Sans Syriac Western','Noto Sans Syriac Eastern','Estrangelo Edessa','Serto Jerusalem','East Syriac Adiabene',serif; direction:rtl; unicode-bidi:isolate; font-size:1.08em; }
+  .en { font-family:Georgia,'Iowan Old Style','Palatino Linotype',Palatino,'Times New Roman',serif; }
+  header { padding:8px 16px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; letter-spacing:.2px; }
+  header .sp { flex:1; }
+  #status { color:var(--mut); font-size:12px; }
+  .banner { display:none; margin:8px 16px 0; padding:8px 12px; border:1px solid var(--warn); background:var(--warnbg); border-radius:6px; font-size:13px; }
+  .banner button { margin-left:8px; }
+  main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(320px, 400px) 1fr; }
+  #side { border-right:1px solid var(--line); background:var(--panel); display:flex; flex-direction:column; min-height:0; }
+  #sideTop { padding:10px 12px 6px; border-bottom:1px solid var(--line); }
+  #sideBody { flex:1; overflow:auto; padding:6px 12px 12px; }
+  .tabs { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:6px; }
+  input[type=text], select { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); }
+  #q { width:100%; font-size:15px; }
+  .row { display:flex; gap:6px; margin:6px 0; align-items:center; flex-wrap:wrap; }
+  button { font:inherit; font-size:13px; padding:4px 10px; border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:6px; cursor:pointer; }
+  button:hover { border-color:var(--acc); }
+  button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  button:disabled { opacity:.45; cursor:default; }
+  kbd { font:11px ui-monospace, monospace; border:1px solid var(--line); border-bottom-width:2px; border-radius:3px; padding:0 4px; }
+  .mut { color:var(--mut); font-size:12px; }
+  .hint { color:var(--mut); font-size:12px; margin:4px 0 0; }
+  #keys { margin:6px 0; }
+  #keys > div { padding:3px 6px; border-radius:4px; cursor:pointer; }
+  #keys > div:hover, #keys > div.sel { background:var(--accbg); }
+  #keys .n { color:var(--mut); font-size:12px; }
+  #keys .stat { display:block; font-size:12px; color:var(--mut); }
+  #refsHead { margin:8px 0 4px; }
+  .refrow { padding:5px 4px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .refrow:hover { background:var(--accbg); }
+  .refrow b { font-size:13px; }
+  .refrow.nograph b { color:var(--mut); font-weight:normal; text-decoration:underline dashed; }
+  .pv { display:block; unicode-bidi:plaintext; overflow:hidden; text-overflow:ellipsis; }
+  .refrow .pv, .toprow .pv { white-space:nowrap; }
+  .pv.en { font-size:13.5px; }
+  .pv.heb, .pv.grc { color:var(--orig); font-size:14px; }
+  .pv.syr { color:var(--syr); font-size:14px; }
+  .badge { display:inline-block; font-size:11px; padding:0 6px; border-radius:9px; border:1px solid var(--line); color:var(--mut); margin-left:4px; vertical-align:1px; }
+  .swatch { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+  #graphwrap { display:flex; flex-direction:column; min-width:0; min-height:0; }
+  #graphbar { padding:8px 12px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; gap:8px 12px; align-items:center; flex-wrap:wrap; }
+  #focusLabel { font-size:15px; margin:0; }
+  #gmsg { font-size:12px; color:var(--mut); }
+  #gmsg.trunc { color:var(--warn); }
+  #preview { padding:8px 14px; border-bottom:1px solid var(--line); background:var(--panel); max-height:13em; overflow:auto; }
+  #preview .pv { white-space:normal; font-size:15px; margin:2px 0; }
+  #preview .pv.en { font-size:15.5px; }
+  #preview .meta { font-size:12px; color:var(--mut); margin-top:4px; }
+  #legend { padding:4px 12px; font-size:12px; color:var(--mut); display:none; border-bottom:1px solid var(--line); background:var(--panel); }
+  #legend span.it { margin-right:12px; white-space:nowrap; cursor:default; display:inline-block; }
+  #svg { flex:1; width:100%; min-height:280px; }
+  #svg line { stroke:var(--edge); stroke-opacity:.28; stroke-width:1; }
+  #svg line.hi { stroke:var(--err); stroke-opacity:.9; stroke-width:1.8; }
+  #svg.hovering line:not(.hi) { stroke-opacity:.06; }
+  #svg circle { stroke:var(--nodeStroke); stroke-width:1; cursor:pointer; }
+  #svg circle.focus { stroke:var(--fg); stroke-width:2.5; }
+  #svg circle.hov { stroke:var(--err); stroke-width:2.5; }
+  #svg text { font-size:10px; pointer-events:none; fill:var(--text); paint-order:stroke; stroke:var(--bg); stroke-width:3px; }
+  #tip { position:fixed; pointer-events:none; background:var(--tipbg); color:var(--tipfg); padding:6px 9px; border-radius:6px; font-size:12px; display:none; max-width:440px; z-index:10; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  #tip .pv { color:inherit; opacity:.92; font-size:13px; margin-top:3px; white-space:normal; }
+  dialog { max-width:760px; width:92vw; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--fg); padding:18px 22px; }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  dialog h2 { margin-top:0; font-size:18px; }
+  dialog h3 { font-size:14px; margin:14px 0 4px; }
+  dialog li { margin:3px 0; }
+  .toprow { display:grid; grid-template-columns:30px 1fr; gap:2px 6px; padding:5px 4px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .toprow:hover { background:var(--accbg); }
+  .toprow .rk { color:var(--mut); font-variant-numeric:tabular-nums; text-align:right; }
+  .toprow > span:last-child { min-width:0; }
+  .err { color:var(--err); }
+  @media (max-width:800px) { main { grid-template-columns:1fr; grid-template-rows:auto 70vh; } #side { max-height:55vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lattice Datum</h1>
+  <span id="status">Loading…</span>
+  <span class="sp"></span>
+  <span class="mut"><kbd>/</kbd> search · <kbd>Esc</kbd> clear</span>
+  <button id="aboutBtn">About &amp; sources</button>
+</header>
+<div id="notice" class="banner"></div>
+<div id="fontNotice" class="banner">Syriac letters can't be shown: no Syriac font is installed, so Syriac text appears as empty boxes. Install <b>Noto Sans Syriac</b> (free, SIL OFL; Google Fonts or your system's Noto package; Windows already includes Estrangelo Edessa), then reload. Search still works. <button id="fontDismiss">Dismiss</button></div>
+<main>
+  <section id="side">
+    <div id="sideTop">
+      <div class="tabs" id="modeTabs">
+        <button data-mode="search" class="on">Search</button><button data-mode="top">Top verses</button><button data-mode="recent">Recent</button>
+      </div>
+      <div id="searchBox">
+        <div class="tabs" id="langTabs" title="Search one language, or all">
+          <button data-lang="all" class="on">All</button><button data-lang="heb">Hebrew</button><button data-lang="grc">Greek</button><button data-lang="syr">Syriac</button><button data-lang="en">English</button>
+        </div>
+        <input type="text" id="q" list="ac" placeholder="beginning · dabar · שָׁלוֹם · λόγος · ܐܒܘܢ · H7225 · John 3:16" autocomplete="off" spellcheck="false" aria-label="Search">
+        <datalist id="ac"></datalist>
+        <div class="row">
+          <select id="which" title="Which original-language index to search (All / Hebrew / Greek tabs)">
+            <option value="all">All indexes</option>
+            <option value="lemma">Lemma</option>
+            <option value="strongs">Strong's number</option>
+            <option value="morph">Morph code</option>
+            <option value="surface">Word in verse text</option>
+            <option value="hebrew">Hebrew word / transliteration</option>
+          </select>
+          <button id="loadSurface" title="surface.json.gz (7 MB) adds word → lemma rows to word searches">+ word→lemma data</button>
+        </div>
+        <div class="hint" id="hint">Accents, points and case are ignored. A verse reference (John 3:16, Gen.1.1) jumps straight to it.</div>
+      </div>
+    </div>
+    <div id="sideBody">
+      <div id="searchPane"><div id="keys"></div><div id="refsHead" class="mut"></div><div id="refs"></div></div>
+      <div id="topPane" hidden></div>
+      <div id="recentPane" hidden></div>
+    </div>
+  </section>
+  <section id="graphwrap">
+    <div id="graphbar">
+      <h2 id="focusLabel">Cross-references</h2>
+      <span class="mut">Depth</span><span id="depthBtns"></span>
+      <button id="back" disabled title="Previous verse (Alt+←)">◀ Back</button>
+      <label class="mut">Colour <select id="colorBy"><option value="dist">by hops</option><option value="comm">by community</option></select></label>
+      <label class="mut">Size <select id="sizeBy"><option value="xref">by cross-refs</option><option value="cent">by centrality</option><option value="deg">by range-free degree</option></select></label>
+      <span id="gmsg"></span>
+    </div>
+    <div id="preview"></div>
+    <div id="legend"></div>
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cross-reference graph"></svg>
+  </section>
+</main>
+<div id="tip"></div>
+<dialog id="about">
+  <h2>About &amp; sources</h2>
+  <p>Lattice Datum searches the Hebrew Bible, the Greek New Testament, the Syriac Peshitta New Testament and the King James Version, and draws the cross-references around any verse. Everything runs offline in this page; it makes no network requests.</p>
+  <h3>Texts and data</h3>
+  <ul>
+    <li><b>Hebrew Bible:</b> Westminster Leningrad Codex (public domain) with morphology and lemmas from the <b>Open Scriptures Hebrew Bible</b> (OSHB/morphhb, CC BY 4.0). Hebrew verse numbers are mapped to English numbering with OSHB's VerseMap.</li>
+    <li><b>Hebrew lexicon:</b> <b>HebrewLexicon</b> by Open Scriptures (HebrewStrong.xml, CC BY 4.0), used for Strong's glosses and transliteration.</li>
+    <li><b>Greek New Testament:</b> <b>unfoldingWord Greek New Testament</b> (UGNT, CC BY-SA 4.0) from Door43.</li>
+    <li><b>Syriac New Testament:</b> British and Foreign Bible Society 1905 <b>Peshitta</b> (public domain), as distributed in CrossWire's SWORD module "Peshitta" (DistributionLicense: Public Domain; courtesy John Richards). Consonantal text, word-form search only.</li>
+    <li><b>English:</b> <b>King James Version</b> (public domain), from the thiagobodruk/bible JSON edition.</li>
+    <li><b>Cross-references:</b> <b>OpenBible.info</b> cross-reference data (CC BY), kept where at least 2 users voted for the link.</li>
+    <li><b>Centrality and communities:</b> computed for this project on the range-free OpenBible graph (degree, betweenness, harmonic closeness, combined rank; Louvain communities). Method and labels: <code>docs/centrality_report_range_free.md</code>.</li>
+    <li><b>Syriac → Greek hints:</b> statistical verse co-occurrence (Dice score) between Syriac word forms and Greek Strong's numbers. They're hints, not a word alignment.</li>
+  </ul>
+  <p class="mut">Full license details: <code>DATA_LICENSES.md</code>. The code is MIT-licensed (<code>LICENSE</code>).</p>
+  <h3>Keyboard</h3>
+  <ul><li><kbd>/</kbd> focus the search box · <kbd>Esc</kbd> clear the search or close this panel · <kbd>Alt</kbd>+<kbd>←</kbd> previous verse</li></ul>
+  <h3>Fonts</h3>
+  <p class="mut">Hebrew: SBL Hebrew, Ezra SIL, Noto Serif Hebrew… · Greek: SBL Greek, Gentium Plus, Noto Serif… · Syriac: Noto Sans Syriac, Estrangelo Edessa, Serto Jerusalem… (whichever is installed; nothing is downloaded).</p>
+  <p id="aboutStatus" class="mut"></p>
+  <div class="row"><button id="aboutClose">Close</button></div>
+</dialog>
+<script>
+'use strict';
+// ---------- config ----------
+const MAX_NODES = 300;          // BFS cap: depth 2+ from busy verses reaches thousands of nodes
+const LAYOUT_ITERS = 220;       // force-layout iterations (hand-written, capped)
+// data/<file>.json.gz (fetched over http) or data/js/<file>.js (script bundle, works from file://)
+const FILES = { lemma: 'lemma_index', strongs: 'strongs_index', morph: 'morph_index', prefix: 'prefix_trie', verse_surface: 'verse_surface',
+  heb_surface: 'heb_surface_index', heb_forms: 'heb_form_strongs', heb_words: 'heb_lemma_words', greek_words: 'greek_words',
+  translit: 'translit_index', versemap: 'heb_versemap', syr_text: 'syr_verse_text', syr_surface: 'syr_surface_index',
+  syr_links: 'syr_greek_links', kjv: 'kjv', centrality: 'centrality', surface: 'surface' };
+const FIRST = ['verse_surface', 'kjv', 'syr_text', 'versemap'];   // needed for the first graph + previews
+const LAZY = new Set(['surface']);   // surface.json.gz (word id -> word object) is ~7 MB gz / 57 MB JSON: load only on request
+const RESULT_KEYS = 60, RESULT_REFS = 600, HISTORY_MAX = 30;
+
+const state = { adj: null, maxDeg: 1, idx: {}, norm: {}, focus: null, depth: 1, history: [], recent: [], lang: 'all', mode: 'search',
+  colorBy: 'dist', sizeBy: 'xref', ready: false };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- loading ----------
+// over http(s): fetch data/<name>.json.gz. From file:// (fetch is blocked) or if fetch fails: inject data/js/<name>.js,
+// which sets window.__BI_DATA[name] to the same gzip bytes in base64. Both paths gunzip with DecompressionStream.
+async function gunzipToJSON(buf) {
+  buf = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  let text;
+  if (buf[0] === 0x1f && buf[1] === 0x8b) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('this browser lacks DecompressionStream; use Chrome/Edge 80+, Firefox 113+ or Safari 16.4+');
+    const ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    text = await new Response(ds).text();
+  } else {
+    text = new TextDecoder().decode(buf);   // server already decoded Content-Encoding: gzip, or plain .json
+  }
+  return JSON.parse(text);
+}
+function injectScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.async = true;
+    s.onload = () => { s.remove(); resolve(); };
+    s.onerror = () => { s.remove(); reject(new Error(`${src} could not be loaded`)); };
+    document.head.appendChild(s);
+  });
+}
+function b64ToBytes(b64) {
+  const bin = atob(b64), n = bin.length, out = new Uint8Array(n);
+  for (let i = 0; i < n; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+const useBundles = location.protocol === 'file:';
+let fetchFails = 0;
+// at most 4 fetches at once: simple local servers (python3 -m http.server) drop connections beyond a small backlog
+let active = 0; const waiting = [];
+const acquire = () => active < 4 ? (active++, Promise.resolve()) : new Promise(r => waiting.push(r));
+const release = () => { const next = waiting.shift(); if (next) next(); else active--; };
+async function loadData(file) {
+  if (!useBundles) {
+    await acquire();
+    try {
+      const res = await fetch(`data/${file}.json.gz`);
+      if (res.ok) return await gunzipToJSON(await res.arrayBuffer());
+    } catch (e) { /* fall through to the script bundle */ }
+    finally { release(); }
+    fetchFails++;
+  }
+  window.__BI_DATA = window.__BI_DATA || {};
+  if (!window.__BI_DATA[file]) await injectScript(`data/js/${file}.js`);
+  const b64 = window.__BI_DATA[file]; delete window.__BI_DATA[file];
+  if (typeof b64 !== 'string') throw new Error(`data/js/${file}.js did not define its data`);
+  return gunzipToJSON(b64ToBytes(b64));
+}
+
+function setCrossrefs(adj) {
+  state.adj = adj;
+  let m = 1; for (const k in adj) if (adj[k].length > m) m = adj[k].length;
+  state.maxDeg = m;
+}
+function setIndex(name, data) {
+  state.idx[name] = (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+  delete state.norm[name]; delete state.norm['surface:text']; delete state.norm['words']; delete state.norm['en'];
+}
+const isEmpty = name => state.idx[name] && Object.keys(state.idx[name]).length === 0;
+const usable = name => state.idx[name] && !isEmpty(name);
+const failed = [];
+
+function updateStatus() {
+  const n = name => usable(name) ? Object.keys(name === 'centrality' ? state.idx.centrality.verses : state.idx[name]).length : 0;
+  const parts = [];
+  parts.push(state.adj ? `${Object.keys(state.adj).length.toLocaleString()} verses with cross-refs` : '<span class="err">cross-refs not loaded</span>');
+  if (usable('kjv')) parts.push(`KJV ${n('kjv').toLocaleString()}`);
+  if (usable('verse_surface')) parts.push(`Hebrew + Greek ${n('verse_surface').toLocaleString()}`);
+  if (usable('syr_text')) parts.push(`Syriac ${n('syr_text').toLocaleString()}`);
+  const pending = Object.keys(FILES).filter(k => !state.idx[k] && !LAZY.has(k) && !failed.includes(FILES[k]));
+  if (pending.length) parts.push(`loading ${pending.length} indexes…`);
+  if (failed.length) parts.push(`<span class="err">missing: ${failed.map(f => f + '.json.gz').join(', ')}</span>`);
+  $('status').innerHTML = parts.join(' · ');
+  $('status').dataset.ready = state.ready ? '1' : '0';
+  const all = Object.keys(FILES).filter(k => state.idx[k]).map(k => `${FILES[k]} (${n(k).toLocaleString()} keys)`);
+  $('aboutStatus').textContent = `Loaded ${useBundles || fetchFails ? 'from the script bundles in data/js/' : 'over http from data/*.json.gz'}: crossrefs, ${all.join(', ')}.`;
+}
+function showNotice(html) { $('notice').style.display = 'block'; $('notice').innerHTML = html; }
+
+async function init() {
+  buildDepthButtons();
+  readHash();
+  const t0 = performance.now();
+  // 1) cross-refs + verse texts, then draw the first graph
+  const first = await Promise.allSettled([loadData('crossrefs'), ...FIRST.map(k => loadData(FILES[k]))]);
+  if (first[0].status === 'fulfilled') setCrossrefs(first[0].value); else failed.push('crossrefs');
+  FIRST.forEach((k, i) => { const r = first[i + 1]; if (r.status === 'fulfilled') setIndex(k, r.value); else failed.push(FILES[k]); });
+  if (!state.adj) {
+    showNotice(`Could not load the cross-reference data (<code>data/crossrefs.json.gz</code> or <code>data/js/crossrefs.js</code>). Keep the <code>data/</code> folder next to <code>index.html</code>; if it is missing, rebuild it with the scripts in <code>src/</code> (see README).`);
+  }
+  updateStatus();
+  if (state.adj) focusVerse(state.adj[state.pendingRef] ? state.pendingRef : 'John.3.16', false);
+  state.firstMs = Math.round(performance.now() - t0);
+  // 2) everything else in the background; search re-runs as indexes arrive
+  const rest = Object.keys(FILES).filter(k => !FIRST.includes(k) && !LAZY.has(k));
+  await Promise.all(rest.map(k => loadData(FILES[k]).then(d => { setIndex(k, d); }, () => { failed.push(FILES[k]); })
+    .then(() => { updateStatus(); if (k === 'centrality' && state.mode === 'top') renderTop(); })));
+  state.ready = true; state.loadMs = Math.round(performance.now() - t0);
+  updateStatus();
+  if (failed.length) showNotice(`Some data files did not load: ${failed.map(f => `<code>${f}</code>`).join(', ')}. Everything else works. Rebuild them with the scripts in <code>src/</code> (see README).`);
+  if (state.focus) render();
+  if ($('q').value) runSearch(); else $('refsHead').innerHTML = searchHelp();
+  checkSyriacFont();
+}
+// ---------- search ----------
+const strip = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+// strongs_index keys are "H7225" / "G26". Accepts 7225, H7225, h07225, G26, G0026 and UGNT's 5-digit G00260.
+function strongsKeys(s) {
+  const m = /^([gh])?(\d+)[a-z]?$/i.exec(s.trim()); if (!m) return [];
+  let d = String(parseInt(m[2], 10));
+  if (m[1] && m[1].toLowerCase() === 'g' && m[2].length === 5) d = String(parseInt(m[2].slice(0, 4), 10));
+  return m[1] ? [m[1].toUpperCase() + d] : ['H' + d, 'G' + d];
+}
+// index files list verses in plain string order (1Chr before Gen); show them in Bible order
+const BOOKS = 'Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev'.split(' ');
+const BOOK_NO = Object.fromEntries(BOOKS.map((b, i) => [b, i]));
+function canonSort(refs) {
+  const key = r => { const [b, c, v] = r.split('.'); return ((BOOK_NO[b] ?? 99) * 1000 + +c) * 1000 + +v; };
+  return refs.map(r => [key(r), r]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
+// English-numbered verse -> its Hebrew (WLC) numbering, when it differs
+// ---------- Syriac (CrossWire 1905 Peshitta, NT, consonantal text) ----------
+const isSyriac = s => /[\u0710-\u074F]/.test(s);
+const syrNorm = w => w.replace(/[\u0730-\u074A\u0700-\u070F\u200c\u200d]/g, '').replace(/\u0724/g, '\u0723').replace(/[^\u0710-\u072F\u074D-\u074F]/g, '');
+const syrText = ref => ((state.idx.syr_text || {})[ref] || '').replace(/\s*܀\s*$/, '');
+function syriacSearch(raw, exact, pref) {
+  const f = syrNorm(raw), idx = state.idx.syr_surface; if (!f) return;
+  const row = k => [k, `Syriac word · ${idx[k].length} verses`, idx[k], 'Syriac word'];
+  if (idx[f]) exact.push(row(f));
+  let n = 0;
+  for (const k in idx) if (k !== f && k.startsWith(f) && ++n <= RESULT_KEYS * 2) pref.push(row(k));
+  pref.sort((a, b) => b[2].length - a[2].length);
+}
+// which language a result row belongs to (for the All/Hebrew/Greek/Syriac tabs)
+function rowLang(label, kind) {
+  if (kind === 'Syriac word') return 'syr';
+  if (kind === 'English') return 'en';
+  if (/[\u0590-\u05FF]/.test(label) || /^H\d/.test(label) || (kind === 'morph' && /^[HA]/.test(label))) return 'heb';
+  if (/[\u0370-\u03FF\u1F00-\u1FFF]/.test(label) || /^G\d/.test(label) || (kind === 'morph' && /^Gr/.test(label))) return 'grc';
+  return kind === 'lemma' ? 'heb' : 'all';
+}
+const langOK = r => state.lang === 'all' || rowLang(r[0], r[3]) === state.lang || (rowLang(r[0], r[3]) === 'all' && state.lang !== 'en');
+function hebNote(ref) { const h = (state.idx.versemap || {})[ref]; return h ? ` (Heb. ${h.join(', ')})` : ''; }
+// verse preview text from verse_surface.json.gz (verse id -> ordered word texts)
+function preview(ref, maxWords = 14) {
+  const ws = state.idx.verse_surface && state.idx.verse_surface[ref];
+  if (!ws) return '';
+  return ws.length > maxWords ? ws.slice(0, maxWords).join(' ') + ' …' : ws.join(' ');
+}
+// normalized word -> verse ids, built lazily from verse_surface
+function wordMap() {
+  if (!state.norm.words) {
+    const m = new Map();
+    for (const ref in state.idx.verse_surface) for (const w of state.idx.verse_surface[ref]) {
+      const k = strip(w); let e = m.get(k); if (!e) m.set(k, e = { text: w, refs: new Set() }); e.refs.add(ref);
+    }
+    state.norm.words = m;
+  }
+  return state.norm.words;
+}
+function normMap(name) {   // normalized key -> [original keys], built lazily
+  if (!state.norm[name]) {
+    const m = new Map();
+    for (const k in state.idx[name]) { const n = strip(k); (m.get(n) || m.set(n, []).get(n)).push(k); }
+    state.norm[name] = m;
+  }
+  return state.norm[name];
+}
+// lemma keys from morphhb look like "b/7225" or "c/d/1254 a": also match on any "/" segment
+const lemmaParts = k => [strip(k), ...k.split('/').map(s => strip(s).replace(/\s+[a-z]$/, ''))];
+// surface.json.gz maps word id -> {id, lemma, morph, text}: no verse refs, so search it by text -> lemma
+function surfaceTextMap() {
+  if (!state.norm['surface:text']) {
+    const m = new Map();
+    for (const id in state.idx.surface) {
+      const w = state.idx.surface[id]; if (!w || !w.text) continue;
+      const key = strip(w.text.replace(/\//g, ''));
+      let e = m.get(key); if (!e) m.set(key, e = { text: w.text.replace(/\//g, ''), lemmas: new Map() });
+      if (w.lemma) e.lemmas.set(w.lemma, (e.lemmas.get(w.lemma) || 0) + 1);
+    }
+    state.norm['surface:text'] = m;
+  }
+  return state.norm['surface:text'];
+}
+const REF_RE = /^\s*([1-3]?)\s*([A-Za-z]+)\.?\s*(\d+)[.:](\d+)\s*$/;
+// 'John 3:16', '1 Cor 13:4', 'Gen.1.1', 'Revelation 22:21' -> graph id
+const BOOK_NAMES = 'Genesis Exodus Leviticus Numbers Deuteronomy Joshua Judges Ruth 1Samuel 2Samuel 1Kings 2Kings 1Chronicles 2Chronicles Ezra Nehemiah Esther Job Psalms Proverbs Ecclesiastes SongofSolomon Isaiah Jeremiah Lamentations Ezekiel Daniel Hosea Joel Amos Obadiah Jonah Micah Nahum Habakkuk Zephaniah Haggai Zechariah Malachi Matthew Mark Luke John Acts Romans 1Corinthians 2Corinthians Galatians Ephesians Philippians Colossians 1Thessalonians 2Thessalonians 1Timothy 2Timothy Titus Philemon Hebrews James 1Peter 2Peter 1John 2John 3John Jude Revelation'.split(' ');
+function parseRef(raw) {
+  const m = REF_RE.exec(raw); if (!m) return null;
+  const b = (m[1] + m[2]).toLowerCase();
+  let i = BOOKS.findIndex(x => x.toLowerCase() === b);
+  if (i < 0) i = BOOK_NAMES.findIndex(x => x.toLowerCase() === b);
+  if (i < 0 && b.replace(/^\d/, '').length >= 2) i = BOOK_NAMES.findIndex((x, j) => x.toLowerCase().startsWith(b) || BOOKS[j].toLowerCase().startsWith(b));
+  return i < 0 ? null : `${BOOKS[i]}.${+m[3]}.${+m[4]}`;
+}
+
+// ---------- Hebrew script + transliteration (mirrors heb_norm / skel in src/build_index.py) ----------
+const FIN2MED = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' }, MED2FIN = { 'כ': 'ך', 'מ': 'ם', 'נ': 'ן', 'פ': 'ף', 'צ': 'ץ' };
+function hebNorm(t) {   // letters only, final forms only at the end
+  t = t.replace(/[^\u05D0-\u05EA]/g, '').replace(/[ךםןףץ]/g, c => FIN2MED[c]);
+  return t ? t.slice(0, -1) + (MED2FIN[t.slice(-1)] || t.slice(-1)) : t;
+}
+const isHebrew = s => /[\u05D0-\u05EA]/.test(s);
+const isTranslit = s => /^[a-z'ʼʻ\- ]{2,}$/i.test(s.trim()) && !parseRef(s);
+const asciiFold = s => s.replace(/ç/g, 's').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z]/g, '');
+const vowelForm = s => asciiFold(s).replace(/[wyj]/g, '');
+const SK = { s: 'S', h: 'H', k: 'K', q: 'K', f: 'P', p: 'P', t: 'T', b: 'B', g: 'G', d: 'D', l: 'L', m: 'M', n: 'N', r: 'R', z: 'Z' };
+function skelVariants(q) {   // ambiguous spellings fan out: ch/kh -> H or K, v -> B or (vav) nothing, c -> S or K
+  let s = asciiFold(q);
+  for (const [a, b] of [['sh', 'S'], ['ts', 'S'], ['tz', 'S'], ['ph', 'P'], ['th', 'T'], ['x', 'KS'], ['ch', '1'], ['kh', '1']]) s = s.split(a).join(b);
+  let outs = [''];
+  for (const c of s) {
+    const opts = c === '1' ? ['H', 'K'] : c === 'v' ? ['B', '.'] : c === 'c' ? ['S', 'K'] : [SK[c] || (c === c.toUpperCase() ? c : '.')];
+    outs = outs.flatMap(o => opts.map(x => o.endsWith(x) ? o : o + x)).slice(0, 64);
+  }
+  return [...new Set(outs.map(o => o.replace(/\./g, '')))].filter(Boolean);
+}
+function lev(a, b) {
+  const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] !== b[j - 1])); p = t; } }
+  return d[b.length];
+}
+const lexInfo = id => (state.idx.heb_words || {})[id] || (state.idx.greek_words || {})[id] || null;
+function lexLabel(id) {
+  const e = lexInfo(id); if (!e) return id;
+  return `${e.w || ''} ${e.x || ''}${e.p ? ` (${e.p})` : ''}${e.g ? ` — ${e.g}` : ''}`.trim();
+}
+const strongsRefs = id => (state.idx.strongs || {})[id] || [];
+// Latin transliteration -> Strong's ids, ranked by vowel-form edit distance and frequency
+function translitSearch(raw) {
+  if (!usable('translit')) return [];
+  const qv = vowelForm(raw), score = new Map(), keys = Object.keys(state.idx.translit);
+  const consider = (id, penalty) => {
+    const e = lexInfo(id) || {};
+    const d = Math.min(lev(qv, e.k || ''), ...(e.a || []).map(a => lev(qv, a))) + penalty;
+    const sc = d - 0.7 * Math.log10(strongsRefs(id).length + 1);
+    if (!score.has(id) || sc < score.get(id)) score.set(id, sc);
+  };
+  const vars = skelVariants(raw);
+  for (const v of vars) for (const id of state.idx.translit[v] || []) consider(id, 0);
+  if (score.size < 8) for (const k of keys) if (vars.some(v => k !== v && k.startsWith(v))) for (const id of state.idx.translit[k].slice(0, 5)) consider(id, 1.5);
+  return [...score.entries()].sort((a, b) => a[1] - b[1]).slice(0, 15).map(([id]) => id);
+}
+// Hebrew script -> heb_surface_index (exact + prefix) and the lexicon entries for that form
+function hebrewSearch(raw, exact, pref) {
+  const f = hebNorm(raw); if (!f) return;
+  const hs = state.idx.heb_surface || {}, forms = state.idx.heb_forms || {};
+  const row = k => [k, `Hebrew word · ${hs[k].length} verses${forms[k] ? ' · ' + forms[k].slice(0, 2).map(h => `${h} ${(lexInfo(h) || {}).w || ''}`).join(', ') : ''}`, hs[k], 'Hebrew word'];
+  const med = f.replace(/[ךםןףץ]$/, c => FIN2MED[c]);
+  if (hs[f]) { exact.push(row(f)); for (const h of (forms[f] || []).slice(0, 3)) exact.push([`${h} ${lexLabel(h)}`, `lexicon · ${strongsRefs(h).length} verses`, strongsRefs(h), 'lexicon']); }
+  let n = 0;
+  for (const k in hs) { if (k !== f && k.startsWith(med) && ++n <= RESULT_KEYS) pref.push(row(k)); }
+}
+const mutRow = html => $('keys').insertAdjacentHTML('beforeend', `<div class="mut">${html}</div>`);
+// ---------- English (KJV) ----------
+const enText = ref => (state.idx.kjv || {})[ref] || '';
+const enTokens = s => (s.toLowerCase().replace(/[’']/g, '').match(/[a-zæ]+/g) || []);
+function englishMap() {   // word -> verse ids (Bible order), built on first English search
+  if (!state.norm.en) {
+    const m = new Map();
+    for (const ref of canonSort(Object.keys(state.idx.kjv || {}))) {
+      for (const w of new Set(enTokens(state.idx.kjv[ref]))) { let a = m.get(w); if (!a) m.set(w, a = []); a.push(ref); }
+    }
+    state.norm.en = m;
+  }
+  return state.norm.en;
+}
+function englishSearch(raw, exact, pref) {
+  if (!usable('kjv')) return;
+  const ws = enTokens(raw); if (!ws.length) return;
+  const m = englishMap(), row = (label, refs, note = 'English · KJV') => [label, `${note} · ${refs.length} verses`, refs, 'English'];
+  if (ws.length === 1) {
+    const w = ws[0];
+    if (m.get(w)) exact.push(row(w, m.get(w)));
+    const p = [];
+    for (const [k, refs] of m) if (k !== w && k.startsWith(w)) p.push(row(k, refs));
+    pref.push(...p.sort((a, b) => b[2].length - a[2].length).slice(0, RESULT_KEYS));
+    return;
+  }
+  const sets = ws.map(w => new Set(m.get(w) || []));
+  const both = [...sets[0]].filter(r => sets.every(s => s.has(r)));
+  const phrase = ws.join(' ');
+  const ph = both.filter(r => enTokens(enText(r)).join(' ').includes(phrase));
+  if (ph.length) exact.push(row(`“${phrase}”`, ph, 'English phrase'));
+  if (both.length) exact.push(row(ws.join(' + '), both, 'English, all words'));
+}
+// Syriac -> Greek statistical hints (src/build_syr_links.py)
+function syrLinks(form) {
+  const l = (state.idx.syr_links || {})[form]; if (!l) return '';
+  return 'likely Greek (statistical): ' + l.map(([g, d]) => `${g} ${(lexInfo(g) || {}).w || ''} (${d.toFixed(2)})`).join(', ');
+}
+
+// ---------- run a search ----------
+function runSearch() {
+  syncHash();
+  const raw = $('q').value, q = strip(raw);
+  $('keys').innerHTML = ''; $('refs').innerHTML = ''; $('refsHead').textContent = '';
+  if (!q) { $('refsHead').innerHTML = searchHelp(); return; }
+  const ref = parseRef(raw);
+  if (ref && state.adj) {
+    if (state.adj[ref] || enText(ref)) {
+      const row = addKeyRow(`Go to ${ref}`, state.adj[ref] ? `${state.adj[ref].length} cross-refs` : 'no cross-refs', () => focusVerse(ref));
+      showRefs(ref, 'verse', [ref], row);
+    } else mutRow(`${esc(ref)} is not in this dataset.`);
+    return;
+  }
+  const L = state.lang, which = $('which').value;
+  const show = (all, firstExact = true) => {
+    if (!all.length) { if (!$('keys').children.length) mutRow(state.ready ? (L === 'all' ? 'No matches.' : 'No matches in this language tab.') : 'Still loading indexes…'); return; }
+    const rows = all.map(([label, note, refs, kind, stat]) => addKeyRow(label, note, el => showRefs(label, kind, refs, el), stat, kind));
+    if (firstExact) showRefs(all[0][0], all[0][3], all[0][2], rows[0]);
+  };
+  // Syriac
+  if (isSyriac(raw) || L === 'syr') {
+    if (!isSyriac(raw)) { mutRow('Syriac tab: type Syriac letters, e.g. ܐܒܘܢ (abun, “our Father”) or ܡܫܝܚܐ (mshiḥa).'); return; }
+    if (!usable('syr_surface')) { mutRow(state.ready ? 'syr_surface_index is not loaded.' : 'Loading the Syriac index…'); return; }
+    const ex = [], pr = []; syriacSearch(raw, ex, pr);
+    show([...ex, ...pr].slice(0, RESULT_KEYS).map(r => [...r, syrLinks(r[0])]));
+    return;
+  }
+  // English
+  const enEx = [], enPr = [];
+  if (L === 'en' || L === 'all') {
+    if (L === 'en' && (isHebrew(raw) || /[\u0370-\u03FF\u1F00-\u1FFF]/.test(raw))) { mutRow('English tab: type English words (KJV), e.g. beginning, living water.'); return; }
+    if (!/\d/.test(raw)) englishSearch(raw, enEx, enPr);   // H7225, G26, morph codes: not English
+    if (L === 'en') { show([...enEx, ...enPr].slice(0, RESULT_KEYS)); return; }
+  }
+  // Hebrew script / transliteration
+  const lexExact = [], lexPref = [];
+  if (which === 'all' || which === 'hebrew') {
+    if (isHebrew(raw)) { if (usable('heb_surface')) hebrewSearch(raw, lexExact, lexPref); }
+    else if (isTranslit(raw) && !strongsKeys(raw).length && !(L === 'all' && enEx.length && !translitStrong(raw))) {
+      for (const id of translitSearch(raw)) lexExact.push([`${id} ${lexLabel(id)}`, `transliteration · ${strongsRefs(id).length} verses`, strongsRefs(id), 'transliteration']);
+    }
+  }
+  if (which === 'hebrew') {
+    const all = [...lexExact, ...lexPref].filter(langOK).slice(0, RESULT_KEYS);
+    if (!all.length) { mutRow('No matches. Type Hebrew letters or a transliteration like dabar, shalom, chesed.'); return; }
+    show(all); return;
+  }
+  const wanted = (which === 'all' ? ['lemma', 'strongs', 'morph', 'surface'] : [which]).map(n => n === 'surface' ? 'verse_surface' : n)
+    .filter(n => !(which === 'all' && n === 'verse_surface' && isHebrew(raw)));
+  const names = wanted.filter(usable);
+  const exact = [...lexExact], pref = [];   // entries: [label, note, refs, kind]
+  for (const name of names) {
+    const idx = state.idx[name];
+    if (name === 'strongs') {
+      for (const sq of strongsKeys(raw)) if (idx[sq]) exact.push([`${sq} ${lexLabel(sq)}`, `Strong's · ${idx[sq].length} verses`, idx[sq], 'strongs']);
+      continue;
+    }
+    if (name === 'verse_surface') {
+      let n = 0;
+      for (const [k, e] of wordMap()) {
+        if (!(k === q || k.startsWith(q))) continue;
+        const refs = [...e.refs];
+        (k === q ? exact : pref).push([e.text, `word · ${refs.length} verses`, refs, 'surface']);
+        if (++n > RESULT_KEYS * 3) break;
+      }
+      if (!state.idx.surface) continue;
+      const tm = surfaceTextMap(); n = 0;
+      for (const [k, e] of tm) {
+        if (!(k === q || k.startsWith(q))) continue;
+        for (const [lem, c] of e.lemmas) {
+          const refs = (state.idx.lemma || {})[lem] || [];
+          (k === q ? exact : pref).push([`${e.text} → ${lem}`, `word ${c}× · lemma in ${refs.length} verses`, refs, 'surface (verses of its lemma)']);
+        }
+        if (++n > RESULT_KEYS * 2) break;
+      }
+      continue;
+    }
+    const nm = normMap(name);
+    for (const k of nm.get(q) || []) exact.push([k, `${name} · ${idx[k].length} verses`, idx[k], name]);
+    // prefix_trie.json.gz (prefix -> lemmas) gives direct prefix hits first; the scan adds "/"-segment matches (b/7225 for 7225)
+    const trie = name === 'lemma' && usable('prefix') ? (state.idx.prefix[raw.trim()] || []).filter(k => k in idx) : [];
+    const cands = new Set([...trie, ...Object.keys(idx)]);
+    for (const k of cands) {
+      if (pref.length >= RESULT_KEYS * 3) break;
+      const parts = name === 'lemma' ? lemmaParts(k) : [strip(k)];
+      if (parts[0] === q) continue;
+      if (parts.some(p => p === q)) exact.push([k, `${name} · ${idx[k].length} verses`, idx[k], name]);
+      else if (parts.some(p => p.startsWith(q))) pref.push([k, `${name} · ${idx[k].length} verses`, idx[k], name]);
+    }
+  }
+  const ex2 = exact.filter(langOK);
+  const rest = [...lexPref, ...pref.sort((a, b) => b[2].length - a[2].length)].filter(langOK);
+  // a close transliteration hit (shalom, amen) outranks the same word inside an English verse (Jehovah-shalom)
+  const lexFirst = L === 'all' && lexExact.length && translitStrong(raw);
+  const head = lexFirst ? [...ex2, ...enEx] : [...enEx, ...ex2];
+  show([...head, ...rest, ...enPr].slice(0, RESULT_KEYS), head.length > 0);
+}
+// a transliteration that matches a lexicon entry closely (so 'amen' or 'messiah' keep their Hebrew rows next to English)
+const translitStrong = raw => usable('translit') && skelVariants(raw).some(v => (state.idx.translit[v] || []).some(id => lev(vowelForm(raw), (lexInfo(id) || {}).k || '') <= 1));
+function searchHelp() {
+  return {
+    all: 'Type English (KJV), Hebrew or Greek words, a transliteration (dabar, logos), Syriac letters, a Strong\'s number (H7225, G26) or a reference (John 3:16).',
+    heb: 'Hebrew letters (with or without points), a transliteration (dabar, shalom, chesed), H-numbers, lemmas or morph codes.',
+    grc: 'Greek words (accents optional), a transliteration (logos, agape), G-numbers, lemmas or morph codes.',
+    syr: 'Syriac letters, e.g. ܐܒܘܢ. Word forms from the 1905 Peshitta NT; the Greek hints are statistical.',
+    en: 'English words from the KJV. Several words find verses with all of them; the exact phrase comes first.',
+  }[state.lang];
+}
+function addKeyRow(label, note, onclick, stat, kind) {
+  const d = document.createElement('div');
+  d.innerHTML = `<span></span> <span class="n"></span>`;
+  d.children[0].textContent = label; d.children[1].textContent = note;
+  if (kind === 'Syriac word') d.children[0].className = 'syr';
+  else if (/[\u0590-\u05FF]/.test(label)) d.children[0].className = 'heb';
+  else if (/[\u0370-\u03FF\u1F00-\u1FFF]/.test(label)) d.children[0].className = 'grc';
+  if (stat) { const s = document.createElement('span'); s.className = 'stat'; s.textContent = stat; d.appendChild(s); }
+  d.onclick = () => onclick(d);
+  $('keys').appendChild(d);
+  return d;
+}
+// ---------- verse text helpers ----------
+const isNT = ref => (BOOK_NO[ref.split('.')[0]] ?? 0) >= 39;
+const words = (s, n) => { const w = s.split(/\s+/); return w.length > n ? w.slice(0, n).join(' ') + ' …' : s; };
+function verseLines(ref, n) {   // [[class, text]]: English first, then Hebrew/Greek, then Syriac
+  const out = [];
+  const en = enText(ref); if (en) out.push(['en', n ? words(en, n + 8) : en]);
+  const o = n ? preview(ref, n) : preview(ref, 1e9); if (o) out.push([isNT(ref) ? 'grc' : 'heb', o]);
+  const sy = syrText(ref); if (sy) out.push(['syr', n ? words(sy, n) : sy]);
+  return out;
+}
+function appendLines(box, ref, n) {
+  for (const [cls, t] of verseLines(ref, n)) {
+    const s = document.createElement('span'); s.className = `pv ${cls}`; s.dir = cls === 'en' ? 'ltr' : 'auto'; s.textContent = t;
+    s.lang = { en: 'en', heb: 'he', grc: 'grc', syr: 'syc' }[cls];
+    box.appendChild(s);
+  }
+}
+const cent = ref => { const c = state.idx.centrality; const x = c && c.verses[ref]; return x ? { deg: x[0], btw: x[1], clo: x[2], score: x[3], rank: x[4], comm: x[5] } : null; };
+const commLabel = (id, short) => { const l = ((state.idx.centrality || {}).labels || {})[id]; return l ? (short ? l.split(/[:(]/)[0].trim() : l) : `community ${id}`; };
+const rankBadge = ref => { const c = cent(ref); return c ? `#${c.rank.toLocaleString()}` : ''; };
+
+function showRefs(label, kind, refs, el) {
+  document.querySelectorAll('#keys > div.sel').forEach(x => x.classList.remove('sel'));
+  if (el) el.classList.add('sel');
+  refs = canonSort(refs || []);
+  $('refsHead').textContent = kind === 'verse' ? '' : `${label} (${kind}): ${refs.length.toLocaleString()} verses${refs.length > RESULT_REFS ? `, first ${RESULT_REFS} shown` : ''}. Click one to show its cross-references.`;
+  const box = $('refs'); box.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (const r of refs.slice(0, RESULT_REFS)) {
+    const s = document.createElement('div'); s.className = 'refrow'; s.dataset.ref = r;
+    s.innerHTML = '<b></b>';
+    s.children[0].textContent = r + hebNote(r);
+    const rb = rankBadge(r); if (rb) s.insertAdjacentHTML('beforeend', `<span class="badge" title="range-free centrality rank">${rb}</span>`);
+    appendLines(s, r, kind === 'verse' ? 0 : 16);
+    if (kind === 'verse') s.querySelectorAll('.pv').forEach(p => p.style.whiteSpace = 'normal');
+    if (!state.adj || !state.adj[r]) { s.classList.add('nograph'); s.title = 'No cross-references for this verse'; }
+    s.onclick = () => focusVerse(r);
+    frag.appendChild(s);
+  }
+  box.appendChild(frag);
+}
+// autocomplete from prefix_trie.json.gz (prefix -> lemmas), most frequent lemmas first
+function updateSuggestions() {
+  const raw = $('q').value.trim(), dl = $('ac'); dl.innerHTML = '';
+  if (!raw || !usable('prefix') || !['heb', 'grc'].includes(state.lang) || !['all', 'lemma'].includes($('which').value)) return;
+  const lem = state.idx.lemma || {};
+  const hits = (state.idx.prefix[raw] || []).slice().sort((a, b) => (lem[b] || []).length - (lem[a] || []).length).slice(0, 15);
+  for (const h of hits) { const o = document.createElement('option'); o.value = h; o.label = `${(lem[h] || []).length} verses`; dl.appendChild(o); }
+}
+$('loadSurface').onclick = async () => {
+  const b = $('loadSurface'); b.disabled = true; b.textContent = 'Loading…';
+  try { setIndex('surface', await loadData(FILES.surface)); b.textContent = 'word→lemma loaded'; }
+  catch (err) { b.disabled = false; b.textContent = '+ word→lemma data'; showNotice(`surface data: ${esc(err.message)}`); }
+  updateStatus(); runSearch();
+};
+function setLang(lang) {
+  state.lang = ['all', 'heb', 'grc', 'syr', 'en'].includes(lang) ? lang : 'all';
+  document.querySelectorAll('#langTabs button').forEach(x => x.classList.toggle('on', x.dataset.lang === state.lang));
+  $('q').dir = state.lang === 'syr' || state.lang === 'heb' ? 'auto' : '';
+  $('which').disabled = state.lang === 'syr' || state.lang === 'en';
+}
+document.querySelectorAll('#langTabs button').forEach(b => b.onclick = () => { setLang(b.dataset.lang); runSearch(); $('q').focus(); });
+let searchTimer;
+$('q').addEventListener('input', () => { updateSuggestions(); clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 160); });
+$('which').addEventListener('change', runSearch);
+
+// ---------- side panes: search / top verses / recent ----------
+function setMode(m) {
+  state.mode = m;
+  document.querySelectorAll('#modeTabs button').forEach(x => x.classList.toggle('on', x.dataset.mode === m));
+  $('searchBox').hidden = m !== 'search'; $('searchPane').hidden = m !== 'search';
+  $('topPane').hidden = m !== 'top'; $('recentPane').hidden = m !== 'recent';
+  if (m === 'top') renderTop(); if (m === 'recent') renderRecent();
+}
+document.querySelectorAll('#modeTabs button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+function listRow(box, ref, rankText, extra) {
+  const d = document.createElement('div'); d.className = 'toprow'; d.dataset.ref = ref;
+  d.innerHTML = '<span class="rk"></span><span><b></b> <span class="mut"></span></span>';
+  d.querySelector('.rk').textContent = rankText; d.querySelector('b').textContent = ref; d.querySelector('.mut').innerHTML = extra || '';
+  const t = document.createElement('span'); t.style.gridColumn = '2'; t.style.minWidth = '0';
+  const en = enText(ref); if (en) { const s = document.createElement('span'); s.className = 'pv en'; s.textContent = en; t.appendChild(s); } else appendLines(t, ref, 14);
+  d.appendChild(t); d.onclick = () => focusVerse(ref);
+  box.appendChild(d);
+}
+function renderTop() {
+  const box = $('topPane'), c = state.idx.centrality;
+  if (!c) { box.innerHTML = '<p class="mut">Loading centrality data…</p>'; return; }
+  box.innerHTML = `<p class="mut">The 50 most central verses in the range-free cross-reference graph (${c.n.toLocaleString()} verses), ranked by a combined degree, betweenness and closeness score. Colours are Louvain communities (method: docs/centrality_report_range_free.md).</p>`;
+  c.top.forEach((r, i) => { const x = cent(r); listRow(box, r, `${i + 1}`, `${swatch(x.comm)}${esc(commLabel(x.comm, true))} · degree ${x.deg}`); });
+}
+function renderRecent() {
+  const box = $('recentPane'); box.innerHTML = '';
+  if (!state.recent.length) { box.innerHTML = '<p class="mut">Verses you open appear here.</p>'; return; }
+  state.recent.forEach((r, i) => listRow(box, r, `${i + 1}`, state.adj[r] ? `${state.adj[r].length} cross-refs` : ''));
+}
+// ---------- BFS ----------
+// Neighborhood out to `depth` hops, nearest-first, capped at maxNodes.
+function neighborhood(adj, start, depth, maxNodes = MAX_NODES) {
+  const dist = new Map([[start, 0]]);
+  const queue = [start];
+  let truncated = false;
+  outer: for (let qi = 0; qi < queue.length; qi++) {
+    const v = queue[qi];
+    if (dist.get(v) >= depth) continue;
+    for (const n of adj[v] || []) {
+      if (dist.has(n)) continue;
+      if (dist.size >= maxNodes) { truncated = true; break outer; }
+      dist.set(n, dist.get(v) + 1);
+      queue.push(n);
+    }
+  }
+  const nodes = [...dist.keys()];
+  const edges = [];
+  for (const a of nodes) for (const b of adj[a] || []) if (a < b && dist.has(b)) edges.push([a, b]);
+  return { nodes, edges, dist, truncated };
+}
+function reachableCount(adj, start, depth) {   // uncapped count, for the truncation message
+  const dist = new Map([[start, 0]]); const q = [start];
+  for (let i = 0; i < q.length; i++) { const v = q[i], d = dist.get(v); if (d >= depth) continue;
+    for (const n of adj[v] || []) if (!dist.has(n)) { dist.set(n, d + 1); q.push(n); } }
+  return dist.size;
+}
+
+// ---------- force layout (simple, O(n^2) repulsion, capped iterations) ----------
+function layout(g, W, H) {
+  const n = g.nodes.length, id = new Map(g.nodes.map((v, i) => [v, i]));
+  const x = new Float64Array(n), y = new Float64Array(n), vx = new Float64Array(n), vy = new Float64Array(n);
+  const byDist = {};
+  g.nodes.forEach((v, i) => { const d = g.dist.get(v); (byDist[d] = byDist[d] || []).push(i); });
+  const R = Math.min(W, H) * 0.42, maxD = Math.max(...Object.keys(byDist).map(Number), 1);
+  for (const d in byDist) byDist[d].forEach((i, j, arr) => {      // seed on concentric rings by distance
+    const a = 2 * Math.PI * j / arr.length + d * 0.7, r = R * d / maxD;
+    x[i] = W / 2 + r * Math.cos(a); y[i] = H / 2 + r * Math.sin(a);
+  });
+  const E = g.edges.map(([a, b]) => [id.get(a), id.get(b)]);
+  const k = Math.sqrt(W * H / Math.max(n, 1)) * 0.6;
+  const springLen = k * 0.9, rep = k * k * 0.8;
+  for (let it = 0; it < LAYOUT_ITERS; it++) {
+    const t = 1 - it / LAYOUT_ITERS;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      let dx = x[i] - x[j], dy = y[i] - y[j], d2 = dx * dx + dy * dy + 0.01;
+      if (d2 > 9 * k * k) continue;
+      const f = rep / d2; dx *= f; dy *= f;
+      vx[i] += dx; vy[i] += dy; vx[j] -= dx; vy[j] -= dy;
+    }
+    const sw = 0.04 / Math.sqrt(1 + E.length / Math.max(n, 1));   // weaker springs when dense
+    for (const [a, b] of E) {
+      const dx = x[b] - x[a], dy = y[b] - y[a], d = Math.sqrt(dx * dx + dy * dy) + 0.01;
+      const f = (d - springLen) * sw / d;
+      vx[a] += dx * f; vy[a] += dy * f; vx[b] -= dx * f; vy[b] -= dy * f;
+    }
+    for (let i = 0; i < n; i++) {
+      vx[i] += (W / 2 - x[i]) * 0.01; vy[i] += (H / 2 - y[i]) * 0.01;   // gravity
+      const sp = Math.hypot(vx[i], vy[i]), cap = 12 * t + 0.5;
+      if (sp > cap) { vx[i] *= cap / sp; vy[i] *= cap / sp; }
+      x[i] += vx[i]; y[i] += vy[i]; vx[i] *= 0.5; vy[i] *= 0.5;
+      x[i] = Math.max(12, Math.min(W - 12, x[i])); y[i] = Math.max(12, Math.min(H - 12, y[i]));
+    }
+    x[0] = W / 2; y[0] = H / 2;   // pin the focus verse (BFS puts it first)
+  }
+  return { x, y, id };
+}
+
+// ---------- graph rendering ----------
+const COLORS = ['#e53e3e', '#dd6b20', '#3182ce', '#38a169', '#805ad5'];
+const COMM_COLORS = ['#2563eb', '#dc2626', '#d97706', '#16a34a', '#9333ea', '#0891b2', '#db2777', '#65a30d', '#7c3aed', '#ea580c'];
+const commColor = id => id && id <= 10 ? COMM_COLORS[id - 1] : '#9ca3af';
+const swatch = id => `<span class="swatch" style="background:${commColor(id)}"></span>`;
+const SVGNS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs) { const e = document.createElementNS(SVGNS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); return e; }
+let centMax = null;
+function radius(v) {
+  if (state.sizeBy !== 'xref' && state.idx.centrality) {
+    if (!centMax) { centMax = { deg: 1 }; for (const x of Object.values(state.idx.centrality.verses)) centMax.deg = Math.max(centMax.deg, x[0]); }
+    const c = cent(v); if (!c) return 2.5;
+    // centrality: by rank on a log scale (the combined score is bunched near the top); degree: square root
+    const f = state.sizeBy === 'cent' ? Math.max(0, 1 - Math.log(c.rank) / Math.log(state.idx.centrality.n)) ** 1.4 : Math.sqrt(c.deg / centMax.deg);
+    return 2.5 + 12 * f;
+  }
+  return 3 + 11 * Math.sqrt((state.adj[v] || []).length / state.maxDeg);
+}
+function nodeColor(v, d) {
+  if (state.colorBy === 'comm') { const c = cent(v); return c ? commColor(c.comm) : '#d1d5db'; }
+  return COLORS[d] || '#999';
+}
+function buildDepthButtons() {
+  for (let d = 1; d <= 4; d++) {
+    const b = document.createElement('button'); b.textContent = d; b.dataset.d = d; b.title = `${d} hop${d > 1 ? 's' : ''} out`;
+    b.onclick = () => { state.depth = d; markDepth(); if (state.focus) render(); };
+    $('depthBtns').appendChild(b);
+  }
+}
+function markDepth() { document.querySelectorAll('#depthBtns button').forEach(b => b.classList.toggle('on', +b.dataset.d === state.depth)); }
+$('colorBy').onchange = e => { state.colorBy = e.target.value; if (state.focus) render(); };
+$('sizeBy').onchange = e => { state.sizeBy = e.target.value; if (state.focus) render(); };
+
+function focusVerse(ref, push = true) {
+  if (!state.adj) return;
+  if (!state.adj[ref]) {
+    $('gmsg').className = ''; $('gmsg').textContent = `${ref} has no cross-references in this dataset.`;
+    if (enText(ref) || preview(ref)) { $('preview').innerHTML = ''; const h = document.createElement('div'); appendLines(h, ref, 0); $('preview').append(h); }
+    return;
+  }
+  if (push && state.focus && state.focus !== ref) { state.history.push(state.focus); if (state.history.length > 200) state.history.shift(); }
+  state.focus = ref; $('back').disabled = !state.history.length;
+  state.recent = [ref, ...state.recent.filter(r => r !== ref)].slice(0, HISTORY_MAX);
+  if (state.mode === 'recent') renderRecent();
+  render();
+}
+function goBack() { const r = state.history.pop(); if (r) focusVerse(r, false); $('back').disabled = !state.history.length; }
+$('back').onclick = goBack;
+
+function renderLegend() {
+  const lg = $('legend');
+  if (state.colorBy === 'comm') {
+    const c = state.idx.centrality;
+    if (!c) { lg.style.display = 'block'; lg.textContent = 'Loading centrality data…'; return; }
+    lg.innerHTML = Array.from({ length: 10 }, (_, i) => `<span class="it" title="${esc(commLabel(i + 1))}">${swatch(i + 1)}C${i + 1} ${esc(commLabel(i + 1, true))}</span>`).join('')
+      + `<span class="it">${swatch(99)}other communities</span><span class="it"><span class="swatch" style="background:#d1d5db"></span>not in centrality data</span>`;
+  } else {
+    lg.innerHTML = ['focus', '1 hop', '2 hops', '3 hops', '4 hops'].slice(0, state.depth + 1).map((t, i) => `<span class="it"><span class="swatch" style="background:${COLORS[i]}"></span>${t}</span>`).join('')
+      + `<span class="it">size: ${$('sizeBy').selectedOptions[0].textContent}</span>`;
+  }
+  lg.style.display = 'block';
+}
+function centLine(ref) {
+  const c = cent(ref);
+  if (!state.idx.centrality) return '';
+  if (!c) return 'Not in the range-free centrality graph.';
+  return `Range-free centrality rank <b>#${c.rank.toLocaleString()}</b> of ${state.idx.centrality.n.toLocaleString()} · degree ${c.deg} · ${swatch(c.comm)}C${c.comm}${c.comm <= 10 ? ' ' + esc(commLabel(c.comm)) : ` (${(state.idx.centrality.sizes[c.comm] || 0).toLocaleString()} verses)`}`;
+}
+function render() {
+  const svg = $('svg'), W = svg.clientWidth || 900, H = svg.clientHeight || 600;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = '';
+  syncHash();
+  const t0 = performance.now();
+  const g = neighborhood(state.adj, state.focus, state.depth);
+  const pos = layout(g, W, H);
+  const incident = new Map(g.nodes.map(v => [v, []]));
+  const gE = el('g', {}), gN = el('g', {}), gT = el('g', {});
+  g.edges.forEach(([a, b]) => {
+    const i = pos.id.get(a), j = pos.id.get(b);
+    const ln = el('line', { x1: pos.x[i].toFixed(1), y1: pos.y[i].toFixed(1), x2: pos.x[j].toFixed(1), y2: pos.y[j].toFixed(1) });
+    gE.appendChild(ln); incident.get(a).push(ln); incident.get(b).push(ln);
+  });
+  // draw far nodes first so the focus sits on top
+  const order = g.nodes.map((v, i) => i).sort((a, b) => g.dist.get(g.nodes[b]) - g.dist.get(g.nodes[a]));
+  const labelAll = g.nodes.length <= 40;
+  for (const i of order) {
+    const v = g.nodes[i], d = g.dist.get(v);
+    const c = el('circle', { cx: pos.x[i].toFixed(1), cy: pos.y[i].toFixed(1), r: radius(v).toFixed(1), fill: nodeColor(v, d) });
+    if (v === state.focus) c.classList.add('focus');
+    c.dataset.v = v; gN.appendChild(c);
+    if (labelAll || d === 0) { const t = el('text', { x: (pos.x[i] + radius(v) + 2).toFixed(1), y: (pos.y[i] + 3).toFixed(1) }); t.textContent = v; gT.appendChild(t); }
+  }
+  svg.append(gE, gN, gT);
+  const tip = $('tip'); let hovLabel = null;
+  gN.onmouseover = e => {
+    const v = e.target.dataset && e.target.dataset.v; if (!v) return;
+    svg.classList.add('hovering'); e.target.classList.add('hov');
+    for (const ln of incident.get(v)) ln.classList.add('hi');
+    tip.innerHTML = '<b></b> <span></span>';
+    tip.children[0].textContent = v + hebNote(v);
+    tip.children[1].textContent = `· ${state.adj[v].length} cross-refs · ${g.dist.get(v)} hop${g.dist.get(v) === 1 ? '' : 's'}`;
+    const c = cent(v);
+    if (c) tip.insertAdjacentHTML('beforeend', `<span class="pv">rank #${c.rank.toLocaleString()} · ${swatch(c.comm)}C${c.comm} ${c.comm <= 10 ? esc(commLabel(c.comm, true)) : ''}</span>`);
+    appendLines(tip, v, 18);
+    tip.style.display = 'block';
+    if (!labelAll && v !== state.focus) { const i = pos.id.get(v); hovLabel = el('text', { x: pos.x[i] + radius(v) + 2, y: pos.y[i] + 3 }); hovLabel.textContent = v; gT.appendChild(hovLabel); }
+  };
+  gN.onmousemove = e => {
+    const r = tip.getBoundingClientRect();
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - r.width - 8) + 'px';
+    tip.style.top = (e.clientY + 14 + r.height > innerHeight ? e.clientY - r.height - 10 : e.clientY + 14) + 'px';
+  };
+  gN.onmouseout = e => {
+    const v = e.target.dataset && e.target.dataset.v; if (!v) return;
+    svg.classList.remove('hovering'); e.target.classList.remove('hov');
+    for (const ln of incident.get(v)) ln.classList.remove('hi');
+    tip.style.display = 'none'; if (hovLabel) { hovLabel.remove(); hovLabel = null; }
+  };
+  gN.onclick = e => { const v = e.target.dataset && e.target.dataset.v; if (v) { tip.style.display = 'none'; focusVerse(v); } };
+  $('focusLabel').textContent = `${state.focus}${hebNote(state.focus)} · ${state.adj[state.focus].length} cross-refs`;
+  const pv = $('preview'); pv.innerHTML = '';
+  appendLines(pv, state.focus, 0);
+  const meta = document.createElement('div'); meta.className = 'meta'; meta.id = 'centMeta'; meta.innerHTML = centLine(state.focus); pv.appendChild(meta);
+  renderLegend();
+  const ms = Math.round(performance.now() - t0);
+  const msg = $('gmsg');
+  if (g.truncated) {
+    const total = reachableCount(state.adj, state.focus, state.depth);
+    msg.className = 'trunc';
+    msg.textContent = `Showing the nearest ${g.nodes.length} of ${total.toLocaleString()} verses within ${state.depth} hops (${MAX_NODES}-node cap) · ${g.edges.length.toLocaleString()} links`;
+  } else {
+    msg.className = '';
+    msg.textContent = `${g.nodes.length} verses · ${g.edges.length.toLocaleString()} links within ${state.depth} hop${state.depth > 1 ? 's' : ''} (${ms} ms)`;
+  }
+  svg.dataset.nodes = g.nodes.length; svg.dataset.edges = g.edges.length; svg.dataset.truncated = g.truncated;  // for smoke tests
+}
+let resizeTimer;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => state.focus && render(), 250); });
+
+// ---------- URL hash: #ref=John.3.16&depth=2&tab=en&q=beginning ----------
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  state.pendingRef = p.get('ref') || 'John.3.16';
+  state.depth = Math.min(4, Math.max(1, +p.get('depth') || 1)); markDepth();
+  setLang(p.get('tab') || 'all');
+  if (p.get('q') !== null) $('q').value = p.get('q');
+}
+function syncHash() {
+  const p = new URLSearchParams();
+  if (state.focus) p.set('ref', state.focus);
+  p.set('depth', state.depth); if (state.lang !== 'all') p.set('tab', state.lang);
+  if ($('q').value.trim()) p.set('q', $('q').value.trim());
+  const h = '#' + p.toString();
+  if (location.hash !== h) history.replaceState(null, '', h);
+}
+window.addEventListener('hashchange', () => {   // a hand-edited or pasted link
+  const p = new URLSearchParams(location.hash.slice(1));
+  readHash(); runSearch();
+  if (state.adj && state.adj[p.get('ref')] && p.get('ref') !== state.focus) focusVerse(p.get('ref')); else if (state.focus) render();
+});
+
+// ---------- keyboard, dialogs, font check ----------
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if (e.key === '/' && !typing && !$('about').open) { e.preventDefault(); setMode('search'); $('q').focus(); $('q').select(); }
+  else if (e.key === 'Escape' && !$('about').open) { if ($('q').value) { $('q').value = ''; runSearch(); } $('q').blur(); $('tip').style.display = 'none'; }
+  else if (e.key === 'ArrowLeft' && e.altKey) { e.preventDefault(); goBack(); }
+});
+$('aboutBtn').onclick = () => { updateStatus(); $('about').showModal(); };
+$('aboutClose').onclick = () => $('about').close();
+$('about').addEventListener('click', e => { if (e.target === $('about')) $('about').close(); });
+// Syriac font check: with no Syriac font every Syriac letter falls back to the same "missing glyph" box,
+// so a Syriac string measures exactly like a string of private-use characters of the same length.
+const SYR_STACK = "'Noto Sans Syriac','Noto Sans Syriac Western','Noto Sans Syriac Eastern','Estrangelo Edessa','Serto Jerusalem','East Syriac Adiabene',serif";
+function syriacFontMissing() {
+  const c = document.createElement('canvas').getContext('2d'); c.font = `40px ${SYR_STACK}`;
+  const a = c.measureText('ܐܒܘܢܕܒܫܡܝܐ').width, b = c.measureText('\uE000\uE001\uE002\uE003\uE004\uE005\uE006\uE007\uE008\uE009').width;
+  const m = c.measureText('ܐܐܐܐܐܐܐܐܐܐ').width, w = c.measureText('ܫܫܫܫܫܫܫܫܫܫ').width;
+  return Math.abs(a - b) < 0.5 || (Math.abs(m - w) < 0.01 && Math.abs(m - b) < 0.5);
+}
+function checkSyriacFont() {
+  let dismissed = false; try { dismissed = localStorage.getItem('bi-font-dismissed') === '1'; } catch (e) { /* storage blocked */ }
+  const missing = syriacFontMissing();
+  document.body.dataset.syriacFont = missing ? 'missing' : 'ok';
+  if (missing && !dismissed) $('fontNotice').style.display = 'block';
+}
+$('fontDismiss').onclick = () => { $('fontNotice').style.display = 'none'; try { localStorage.setItem('bi-font-dismissed', '1'); } catch (e) { /* storage blocked */ } };
+
+setMode('search');
+init().catch(err => { $('status').innerHTML = `<span class="err">Startup error: ${esc(err.message)}</span>`; console.error(err); });
+</script>
+</body>
+</html>
