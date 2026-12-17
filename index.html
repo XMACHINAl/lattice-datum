@@ -132,6 +132,40 @@
   .toprow .rk { color:var(--mut); font-variant-numeric:tabular-nums; text-align:right; }
   .toprow > span:last-child { min-width:0; }
   .err { color:var(--err); }
+  .appnav { display:flex; gap:6px; }
+  .appnav button { font-weight:650; padding:6px 14px; min-height:40px; }
+  #reader { display:block; max-width:42rem; margin:0 auto; padding:8px 16px 96px; }
+  #reader.layout-side, #reader.layout-inter { max-width:72rem; }
+  #readTools { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; padding:8px 0 10px; }
+  #readTools h2 { font-size:1.25rem; margin:0; flex:1 1 auto; }
+  #readLangs, #readLayouts { margin:0; }
+  .bookbtn { display:block; width:100%; text-align:start; margin:3px 0; min-height:44px; padding:8px 12px; }
+  #readStage h3 { margin:16px 0 6px; font-size:13px; letter-spacing:.04em; text-transform:uppercase; color:var(--gold); }
+  .ch-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(46px, 1fr)); gap:6px; }
+  .ch-grid button { min-height:44px; padding:6px 0; font-variant-numeric:tabular-nums; }
+  .read-flow { font-size:1.2rem; line-height:1.7; }
+  .read-hit { display:block; width:100%; margin:0 0 .35em; padding:2px 4px; border:0; border-radius:6px; background:transparent; color:inherit; text-align:start; font:inherit; line-height:inherit; cursor:pointer; }
+  .read-hit:hover, .read-hit:focus-visible { background:color-mix(in srgb, var(--goldbg) 75%, transparent); }
+  .read-vn { color:var(--gold); font-weight:700; font-size:.72em; margin-right:.35em; font-variant-numeric:tabular-nums; }
+  .read-miss { color:var(--mut); font-size:.95rem; }
+  .read-langname { font-size:12px; color:var(--mut); margin:0 0 4px; }
+  .read-side { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; }
+  .read-col { flex:1 1 18rem; min-width:min(100%, 18rem); scroll-snap-align:start; }
+  .read-iv { margin:0 0 1em; }
+  .read-iv .lv { display:block; margin:.15em 0; }
+  #readStatus { min-height:1.2em; }
+  .read-foot { position:sticky; bottom:0; z-index:4; display:flex; gap:8px; justify-content:space-between; padding:8px 0; background:var(--panel); border-top:1px solid var(--line); }
+  body.reading { height:auto; min-height:100%; display:block; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px; }
+  .chips button { border-radius:999px; }
+  .note-label { display:block; padding:8px 14px 0; color:var(--mut); font-size:12px; }
+  #verseNote { display:block; width:calc(100% - 28px); margin:4px 14px 8px; min-height:4.2em; font:inherit; padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); }
+  .themes { display:flex; gap:6px; padding:0 14px 8px; }
+  .themes button { border-radius:999px; }
+  html[data-theme="gold"] { --bg:#fbf6ea; --panel:#fffaf3; --fg:#3f2e10; --acc:#8a5d00; --onfg:#fffaf3; --gold:#8a5d00; --goldbg:#f8e6b0; --accbg:#f8efd4; --link:#8a5d00; }
+  html[data-theme="rose"] { --bg:#fdf2f4; --panel:#fffafb; --fg:#3f1220; --acc:#9f1239; --onfg:#fff; --gold:#9d174d; --goldbg:#fce7f3; --accbg:#fde2ea; --link:#9f1239; }
+  html[data-theme="ink"] { --bg:#f4f1ea; --panel:#fbfaf7; --fg:#1c1917; --acc:#292524; --onfg:#fafaf9; --gold:#57534e; --goldbg:#e7e5e4; --accbg:#f5f5f4; --link:#292524; }
+  .read-foot button { min-height:44px; flex:1; font-weight:650; }
   .qrow { display:flex; gap:6px; align-items:center; }
   .qrow #q { flex:1; min-width:0; width:auto; }
   #clearQ { display:none; }
@@ -159,6 +193,12 @@
 <body>
 <header>
   <h1>Lattice Datum</h1>
+  <nav class="appnav" aria-label="Sections">
+    <button type="button" id="navSearch" class="on">Search</button>
+    <button type="button" id="navRead">Read</button>
+    <button type="button" id="navPlan">Plan</button>
+    <button type="button" id="navLinked">Most linked</button>
+  </nav>
   <span id="status">Loading…</span>
   <span class="sp"></span>
   <span class="kbd-hint mut"><kbd>/</kbd> search · <kbd>Esc</kbd> clear</span>
@@ -166,7 +206,7 @@
 </header>
 <div id="notice" class="banner"></div>
 <div id="fontNotice" class="banner">Syriac letters can't be shown: no Syriac font is installed, so Syriac text appears as empty boxes. Install <b>Noto Sans Syriac</b> (free, SIL OFL; Google Fonts or your system's Noto package; Windows already includes Estrangelo Edessa), then reload. Search still works. <button id="fontDismiss">Dismiss</button></div>
-<main>
+<main id="study">
   <section id="side">
     <div id="sideTop">
       <div class="tabs" id="modeTabs">
@@ -193,12 +233,16 @@
           <button id="loadSurface" title="surface.json.gz (7 MB) adds word → lemma rows to word searches">+ word→lemma data</button>
         </div>
         <div class="hint" id="hint">Accents, points and case are ignored. A verse reference (John 3:16, Gen.1.1) jumps straight to it. Click a verse line to hear it.</div>
+        <div class="chips" id="samples"><span class="mut">Sample searches. Each word opens every place it occurs.</span>
+          <button type="button" data-sample="abwoon">abwoon</button><button type="button" data-sample="bereshit">bereshit</button><button type="button" data-sample="shalom">shalom</button><button type="button" data-sample="logos">logos</button><button type="button" data-sample="mercy">mercy</button><button type="button" data-sample="kingdom">kingdom</button>
+        </div>
       </div>
     </div>
     <div id="sideBody">
       <div id="searchPane"><div id="keys"></div><div id="refsHead" class="mut"></div><div id="refs"></div></div>
       <div id="topPane" hidden></div>
       <div id="recentPane" hidden></div>
+      <div id="linkedPane" hidden></div>
     </div>
   </section>
   <section id="graphwrap">
@@ -211,18 +255,57 @@
       <span id="gmsg"></span>
     </div>
     <div id="versebar">
+      <button type="button" id="prevVerse">Prev</button>
+      <button type="button" id="nextVerse">Next</button>
       <button type="button" id="shareBtn" disabled>Share this verse</button>
       <button type="button" id="stopSpeak" disabled aria-pressed="false" aria-label="Stop reading aloud">Stop</button>
       <span id="shareStatus" class="share-status" role="status" aria-live="polite"></span>
       <span id="voiceNote" class="share-status" role="status" aria-live="polite"></span>
     </div>
     <div id="preview"></div>
+    <label class="note-label" for="verseNote">A note on this verse. It is saved on this device.</label>
+    <textarea id="verseNote" rows="3" placeholder="Write a note…"></textarea>
+    <div class="themes" role="group" aria-label="Colour theme">
+      <button type="button" data-theme="purple" class="on" title="Purple and gold">purple</button>
+      <button type="button" data-theme="gold" title="Gold">gold</button>
+      <button type="button" data-theme="rose" title="Rose">rose</button>
+      <button type="button" data-theme="ink" title="Ink">ink</button>
+    </div>
     <div id="legend"></div>
     <svg id="svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cross-reference graph"></svg>
   </section>
 </main>
+<section id="reader" hidden aria-label="Read the Bible">
+  <div id="readTools">
+    <button type="button" id="readBooks">Books</button>
+    <h2 id="readTitle">Read</h2>
+    <div class="tabs" id="readLangs" role="group" aria-label="Reading language">
+      <button type="button" data-rl="en" class="on">English</button><button type="button" data-rl="grc">Greek</button><button type="button" data-rl="lat">Latin</button><button type="button" data-rl="heb">Hebrew</button><button type="button" data-rl="syr">Syriac</button>
+    </div>
+    <div class="tabs" id="readLayouts" role="group" aria-label="Reading layout">
+      <button type="button" data-layout="single" class="on">Single</button><button type="button" data-layout="side">Side by side</button><button type="button" data-layout="inter">Interlinear</button>
+    </div>
+    <button type="button" id="readAloud">Read aloud</button>
+    <button type="button" id="chooseVoices">Choose voices</button>
+    <button type="button" id="readStop" disabled aria-pressed="false" aria-label="Stop reading aloud">Stop</button>
+    <button type="button" id="readShare">Share chapter</button>
+    <span id="readStatus" class="share-status" role="status" aria-live="polite"></span>
+  </div>
+  <div id="readNotes" class="read-miss"></div>
+  <div id="readStage"></div>
+  <div class="read-foot" id="readFoot">
+    <button type="button" id="readPrev">Previous</button>
+    <button type="button" id="readNext">Next</button>
+  </div>
+</section>
 <footer id="foot" hidden><span id="visitCount"></span></footer>
 <div id="tip"></div>
+<dialog id="voiceDlg">
+  <h2>Choose voices</h2>
+  <p class="mut">Pick a voice for each language. If you leave one on Automatic, the page uses a matching voice when the device has one, and otherwise a spoken fallback. On Android, install voices in Settings, then Google text-to-speech, then Install voice data. On a computer, install the language in the system speech settings.</p>
+  <div id="voiceFields"></div>
+  <div class="row"><button type="button" id="voiceDlgClose">Close</button></div>
+</dialog>
 <dialog id="about">
   <h2>About &amp; sources</h2>
   <p>Lattice Datum searches the Hebrew Bible, the Greek New Testament, the Clementine Latin Vulgate, the Syriac Peshitta New Testament and the King James Version, and draws the cross-references around any verse. Click a verse line to hear it read aloud by your device. The texts and the graph run in this page. An anonymous counter may record a visit, a search, a graph opening, or a read-aloud tap; the page does not wait on that request, and it sends no cookies or personal data.</p>
@@ -261,7 +344,8 @@ const LAZY = new Set(['surface']);   // surface.json.gz (word id -> word object)
 const RESULT_KEYS = 60, RESULT_REFS = 600, HISTORY_MAX = 30;
 
 const state = { adj: null, maxDeg: 1, idx: {}, norm: {}, focus: null, viewRef: null, depth: 1, history: [], recent: [], lang: 'all', mode: 'search',
-  colorBy: 'dist', sizeBy: 'xref', ready: false, pendingRef: 'John.3.16', openedFromShare: false };
+  colorBy: 'dist', sizeBy: 'xref', ready: false, pendingRef: 'John.3.16', openedFromShare: false,
+  read: { on: false, book: null, ch: null, verse: null, lang: 'en', layout: 'single', view: 'books' }, chapters: null };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -352,6 +436,15 @@ async function init() {
   hitStat(STAT_KEYS.visit, showVisits);
   buildDepthButtons();
   readHash();
+  applySavedRead();
+  const rq = parseReadQuery();
+  if (rq) {
+    state.read.on = true;
+    state.read.book = rq.book;
+    state.read.ch = rq.ch;
+    state.read.verse = rq.verse;
+    state.read.view = rq.book ? 'text' : 'books';
+  }
   const t0 = performance.now();
   // 1) cross-refs + verse texts, then draw the first graph
   const first = await Promise.allSettled([loadData('crossrefs'), ...FIRST.map(k => loadData(FILES[k]))]);
@@ -367,6 +460,7 @@ async function init() {
     if (!known) state.openedFromShare = false;
     focusVerse(known ? want : 'John.3.16', false);
   }
+  if (state.read.on) showRead(false);
   state.firstMs = Math.round(performance.now() - t0);
   // 2) everything else in the background; search re-runs as indexes arrive
   const rest = Object.keys(FILES).filter(k => !FIRST.includes(k) && !LAZY.has(k));
@@ -745,7 +839,7 @@ const VOICE_PREFS = {
 };
 const VOICE_IDEAL = { en: ['en'], grc: ['el', 'grc', 'gr'], lat: ['la'], heb: ['he', 'iw'], syr: ['syr', 'arc'] };
 const NEAR_NAME = { it: 'Italian', es: 'Spanish', pt: 'Portuguese', ro: 'Romanian', fr: 'French', ca: 'Catalan' };
-let speakGen = 0;
+let speakGen = 0, chapterToken = 0;
 function voiceLangOf(v) { return (v.lang || '').toLowerCase().replace(/_/g, '-'); }
 function safeVoices() { try { return (window.speechSynthesis && speechSynthesis.getVoices()) || []; } catch (e) { return []; } }
 function findVoice(prefs) {
@@ -759,75 +853,160 @@ function findVoice(prefs) {
   }
   return null;
 }
-function voiceNote(msg) { const el = $('voiceNote'); if (el) el.textContent = msg || ''; }
+function voiceNote(msg) {
+  const el = $('voiceNote'); if (el) el.textContent = msg || '';
+  const r = $('readStatus'); if (r && state.read.on) r.textContent = msg || '';
+}
 function setSpeaking(btn, on) {
-  document.querySelectorAll('button.pv.speaking').forEach(b => { if (b !== btn) b.classList.remove('speaking'); });
+  document.querySelectorAll('button.pv.speaking, #readAloud.speaking').forEach(b => { if (b !== btn) b.classList.remove('speaking'); });
   if (btn) btn.classList.toggle('speaking', !!on);
-  const stop = $('stopSpeak');
-  if (stop) { stop.disabled = !on; stop.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  for (const id of ['stopSpeak', 'readStop']) {
+    const stop = $(id);
+    if (stop) { stop.disabled = !on; stop.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  }
 }
 function stopSpeaking() {
   speakGen++;
+  chapterToken++;
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* already stopped */ }
   setSpeaking(null, false);
 }
-function readAloud(btn, cls, text, ref) {
-  const gen = ++speakGen;
-  const name = (LINE_META[cls] || ['', 'this language'])[1];
-  try { hitStat(STAT_KEYS.voice); } catch (e) { /* counter is optional */ }
+const VOICE_HELP = 'On Android: Settings, then Google text-to-speech, then Install voice data. On a computer, install that language in the system speech settings.';
+const HEB_LAT = { 'א':'', 'ב':'b', 'ג':'g', 'ד':'d', 'ה':'h', 'ו':'v', 'ז':'z', 'ח':'ch', 'ט':'t', 'י':'y', 'כ':'k', 'ך':'k', 'ל':'l', 'מ':'m', 'ם':'m', 'נ':'n', 'ן':'n', 'ס':'s', 'ע':'', 'פ':'p', 'ף':'p', 'צ':'ts', 'ץ':'ts', 'ק':'q', 'ר':'r', 'ש':'sh', 'ת':'t', 'װ':'v', 'ױ':'v' };
+const GRC_LAT = { 'α':'a', 'β':'b', 'γ':'g', 'δ':'d', 'ε':'e', 'ζ':'z', 'η':'e', 'θ':'th', 'ι':'i', 'κ':'k', 'λ':'l', 'μ':'m', 'ν':'n', 'ξ':'x', 'ο':'o', 'π':'p', 'ρ':'r', 'σ':'s', 'ς':'s', 'τ':'t', 'υ':'u', 'φ':'f', 'χ':'ch', 'ψ':'ps', 'ω':'o' };
+const SYR_LAT = { 'ܐ':"'", 'ܒ':'b', 'ܓ':'g', 'ܕ':'d', 'ܗ':'h', 'ܘ':'w', 'ܙ':'z', 'ܚ':'h', 'ܛ':'t', 'ܝ':'y', 'ܟ':'k', 'ܠ':'l', 'ܡ':'m', 'ܢ':'n', 'ܣ':'s', 'ܥ':"'", 'ܦ':'p', 'ܨ':'s', 'ܩ':'q', 'ܪ':'r', 'ܫ':'sh', 'ܬ':'t' };
+function stripHebMarks(s) { return s.replace(/[\u0591-\u05C7\u05F3\u05F4]/g, ''); }
+function stripGreekMarks(s) { return s.normalize('NFD').replace(/\p{M}/gu, ''); }
+function stripSyrMarks(s) { return s.replace(/[\u0730-\u074A\u070F]/g, ''); }
+function translitBy(s, map) { return [...s].map(c => map[c] != null ? map[c] : (/[\s,.;:!?—–-]/.test(c) ? ' ' : '')).join('').replace(/\s+/g, ' ').trim(); }
+function matchVoice(voices, prefs, names) {
+  return voices.find(v => {
+    const lang = (v.lang || '').toLowerCase().replace(/_/g, '-');
+    const name = (v.name || '').toLowerCase();
+    return prefs.some(p => lang === p || lang.startsWith(p + '-') || lang.startsWith(p)) || names.some(n => name.includes(n));
+  }) || null;
+}
+function savedVoice(cls, voices) {
   try {
-    if (!text) return;
-    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') {
-      setSpeaking(null, false);
-      voiceNote('Reading aloud is not available in this browser.');
-      return;
-    }
-    const synth = window.speechSynthesis;
-    const voices = safeVoices();
-    const hadVoices = voices.length > 0;
-    const voice = findVoice(VOICE_PREFS[cls] || ['en']);
-    if (voices.length && !voice) {
-      try { synth.cancel(); } catch (e) { /* nothing was speaking */ }
-      setSpeaking(null, false);
-      voiceNote('No voice for this language on your device.');
-      return;
-    }
-    if (synth.speaking || synth.pending) { try { synth.cancel(); } catch (e) { /* start the new line anyway */ } }
-    const spoken = text.replace(/[\[\]]/g, '');
-    const u = new SpeechSynthesisUtterance(spoken);
-    if (voice) {
-      u.voice = voice;
-      u.lang = voice.lang || VOICE_PREFS[cls][0];
-      const primary = voiceLangOf(voice).split('-')[0];
-      voiceNote((VOICE_IDEAL[cls] || []).includes(primary) ? `Reading ${ref} in ${name}.` : `No ${name} voice on this device; using ${NEAR_NAME[primary] || voice.lang}.`);
-    } else {
-      u.lang = (VOICE_PREFS[cls] && VOICE_PREFS[cls][0]) || 'en';
-      voiceNote(`Reading ${ref} in ${name}.`);
-    }
-    u.onend = () => { if (gen === speakGen) setSpeaking(null, false); };
+    const uri = (JSON.parse(localStorage.getItem('ld-voices') || '{}'))[cls];
+    return uri ? voices.find(v => v.voiceURI === uri) || null : null;
+  } catch (e) { return null; }
+}
+function planSpeech(cls, voices) {
+  const en = matchVoice(voices, ['en-us', 'en-gb', 'en'], ['english']) || voices[0] || null;
+  const chosen = savedVoice(cls, voices);
+  const native = (prefs, names) => chosen && (matchVoice([chosen], prefs, names) || !prefs) ? chosen : matchVoice(voices, prefs, names);
+  if (cls === 'en') return { voice: chosen || en, lang: ((chosen || en) && (chosen || en).lang) || 'en-US', translit: '', note: '' };
+  if (cls === 'heb') {
+    const v = matchVoice(voices, ['he', 'iw'], ['hebrew', 'ivrit']) || (chosen && /^(he|iw)/i.test(chosen.lang || '') ? chosen : null);
+    if (v) return { voice: v, lang: v.lang, translit: '', note: '' };
+    return { voice: chosen || en, lang: 'en-US', translit: 'heb', note: 'Reading Hebrew with a fallback voice. Install a Hebrew voice for native pronunciation. ' + VOICE_HELP };
+  }
+  if (cls === 'grc') {
+    const v = matchVoice(voices, ['el', 'grc'], ['greek']);
+    if (v) return { voice: v, lang: v.lang, translit: '', note: '' };
+    return { voice: chosen || en, lang: 'en-US', translit: 'grc', note: 'Reading Greek with a fallback voice. Install a Greek voice for native pronunciation. ' + VOICE_HELP };
+  }
+  if (cls === 'lat') {
+    const la = matchVoice(voices, ['la'], ['latin']);
+    if (la) return { voice: la, lang: la.lang, translit: '', note: '' };
+    const it = matchVoice(voices, ['it'], ['italian']);
+    if (it) return { voice: it, lang: it.lang, translit: '', note: 'Reading Latin with an Italian voice. Install a Latin voice for a closer reading. ' + VOICE_HELP };
+    const es = matchVoice(voices, ['es'], ['spanish']);
+    if (es) return { voice: es, lang: es.lang, translit: '', note: 'Reading Latin with a Spanish voice. Install a Latin voice for a closer reading. ' + VOICE_HELP };
+    return { voice: chosen || en, lang: 'en-US', translit: '', note: 'Reading Latin with an English voice. Install a Latin, Italian, or Spanish voice for a closer reading. ' + VOICE_HELP };
+  }
+  if (cls === 'syr') {
+    const sy = matchVoice(voices, ['syr', 'arc'], ['syriac', 'aramaic']);
+    if (sy) return { voice: sy, lang: sy.lang, translit: '', note: '' };
+    const it = matchVoice(voices, ['it'], ['italian']);
+    const v = en || it;
+    return { voice: v, lang: (v && v.lang) || 'en-US', translit: 'syr', note: 'Reading Syriac from a Latin-letter romanization with ' + (v && /^it/i.test(v.lang || '') ? 'an Italian' : 'an English') + ' voice. No Syriac speech voice is available. ' + VOICE_HELP };
+  }
+  return { voice: en, lang: 'en-US', translit: '', note: '' };
+}
+function speechText(cls, text, plan) {
+  let t = String(text || '').replace(/[\[\]¶]/g, ' ');
+  if (cls === 'heb' || plan.translit === 'heb') t = stripHebMarks(t);
+  if (cls === 'grc' || plan.translit === 'grc') t = stripGreekMarks(t);
+  if (cls === 'syr' || plan.translit === 'syr') t = stripSyrMarks(t);
+  if (plan.translit === 'heb') t = translitBy(t, HEB_LAT);
+  if (plan.translit === 'grc') t = translitBy(stripGreekMarks(t).toLowerCase(), GRC_LAT);
+  if (plan.translit === 'syr') t = translitBy(t, SYR_LAT);
+  return t.replace(/\s+/g, ' ').trim();
+}
+function speechChunks(text) {
+  const out = [];
+  let rest = text.trim();
+  while (rest.length > 180) {
+    let i = rest.lastIndexOf(' ', 180);
+    if (i < 40) i = 180;
+    out.push(rest.slice(0, i));
+    rest = rest.slice(i).trim();
+  }
+  if (rest) out.push(rest);
+  return out;
+}
+function speakPieces(pieces, plan, btn) {
+  if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') {
+    setSpeaking(null, false);
+    voiceNote('Reading aloud is not available in this browser. ' + VOICE_HELP);
+    return;
+  }
+  const synth = window.speechSynthesis;
+  const gen = ++speakGen;
+  try { synth.cancel(); } catch (e) { /* start clean */ }
+  if (!pieces.length) { voiceNote(plan.note || 'Nothing to read in this language.'); setSpeaking(null, false); return; }
+  voiceNote(plan.note || '');
+  let i = 0;
+  const pump = () => {
+    if (gen !== speakGen) return;
+    if (i >= pieces.length) { setSpeaking(null, false); return; }
+    const u = new SpeechSynthesisUtterance(pieces[i++]);
+    if (plan.voice) { try { u.voice = plan.voice; } catch (e) { /* a stale voice object */ } }
+    u.lang = (plan.voice && plan.voice.lang) || plan.lang || 'en-US';
+    u.rate = 0.92;
+    u.onend = () => { if (gen === speakGen) pump(); };
     u.onerror = ev => {
       if (gen !== speakGen) return;
       const err = (ev && ev.error) || '';
+      if (err === 'canceled' || err === 'interrupted') { setSpeaking(null, false); return; }
       setSpeaking(null, false);
-      if (err === 'canceled' || err === 'interrupted') return;
-      if (err === 'not-allowed') voiceNote('Reading aloud was blocked by the browser.');
-      else if (!hadVoices || err === 'language-unavailable' || err === 'voice-unavailable' || err === 'synthesis-unavailable') voiceNote('No voice for this language on your device.');
-      else voiceNote('Could not read this verse aloud.');
+      voiceNote((plan.note ? plan.note + ' ' : '') + 'The browser stopped playback. ' + VOICE_HELP);
     };
-    setSpeaking(btn, true);
-    synth.speak(u);
-    try { if (synth.paused) synth.resume(); } catch (e) { /* resume is a hint, not required */ }
-    setTimeout(() => { try { if (gen === speakGen && synth.paused) synth.resume(); } catch (e) { /* ignore */ } }, 250);
-  } catch (e) {
-    setSpeaking(null, false);
-    voiceNote('Could not read this verse aloud.');
-  }
+    try { synth.speak(u); if (synth.paused) synth.resume(); }
+    catch (e) { setSpeaking(null, false); voiceNote('Could not start reading. ' + VOICE_HELP); }
+  };
+  setSpeaking(btn, true);
+  pump();
+  const timer = setInterval(() => {
+    if (gen !== speakGen) { clearInterval(timer); return; }
+    try { if (synth.speaking && synth.paused) synth.resume(); } catch (e) { /* ignore */ }
+    if (!synth.speaking && !synth.pending && i >= pieces.length) clearInterval(timer);
+  }, 4000);
+}
+function readAloud(btn, cls, text, ref) {
+  try { hitStat(STAT_KEYS.voice); } catch (e) { /* counter is optional */ }
+  const voices = safeVoices();
+  const plan = planSpeech(cls, voices);
+  const spoken = speechText(cls, text, plan);
+  if (ref) plan.note = (plan.note ? plan.note + ' ' : '') + '';
+  speakPieces(speechChunks(spoken), plan, btn);
+}
+function speakChapter(cls, parts, btn) {
+  try { hitStat(STAT_KEYS.voice); } catch (e) { /* counter is optional */ }
+  const voices = safeVoices();
+  const plan = planSpeech(cls, voices);
+  const pieces = [];
+  for (const part of parts) for (const bit of speechChunks(speechText(cls, part, plan))) pieces.push(bit);
+  speakPieces(pieces, plan, btn);
 }
 function primeVoices() {
   try {
     if (!window.speechSynthesis) return;
-    speechSynthesis.getVoices();
-    speechSynthesis.addEventListener('voiceschanged', () => { try { speechSynthesis.getVoices(); } catch (e) { /* ignore */ } });
+    const pull = () => { try { speechSynthesis.getVoices(); } catch (e) { /* ignore */ } };
+    pull();
+    speechSynthesis.addEventListener('voiceschanged', pull);
   } catch (e) { /* this browser has no speech */ }
 }
 function verseLines(ref, n) {   // English, then Hebrew or Greek, then Latin, then Syriac
@@ -937,7 +1116,8 @@ function setMode(m) {
   document.querySelectorAll('#modeTabs button').forEach(x => x.classList.toggle('on', x.dataset.mode === m));
   $('searchBox').hidden = m !== 'search'; $('searchPane').hidden = m !== 'search';
   $('topPane').hidden = m !== 'top'; $('recentPane').hidden = m !== 'recent';
-  if (m === 'top') renderTop(); if (m === 'recent') renderRecent();
+  $('linkedPane').hidden = m !== 'linked';
+  if (m === 'top') renderTop(); if (m === 'recent') renderRecent(); if (m === 'linked') renderLinked();
 }
 document.querySelectorAll('#modeTabs button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 function listRow(box, ref, rankText, extra) {
@@ -1111,6 +1291,7 @@ function focusVerse(ref, push = true) {
   if (changed) hitStat(STAT_KEYS.graph);
   if (shareLanding || (push && changed)) scrollVerseIntoView();
   if (shareLanding) state.openedFromShare = false;
+  loadNote(ref);
 }
 function goBack() { const r = state.history.pop(); if (r) focusVerse(r, false); $('back').disabled = !state.history.length; }
 $('back').onclick = goBack;
@@ -1235,6 +1416,7 @@ function readHash() {
   if (p.get('q') !== null) $('q').value = p.get('q');
 }
 function syncHash() {
+  if (state.read.on) { syncReadUrl(); return; }
   try {
     const p = new URLSearchParams();
     const ref = state.focus || state.viewRef;
@@ -1243,8 +1425,8 @@ function syncHash() {
     if ($('q').value.trim()) p.set('q', $('q').value.trim());
     const h = '#' + p.toString();
     const sp = new URLSearchParams(location.search);
-    const hadVerse = sp.has('verse') || sp.has('ref');
-    sp.delete('verse'); sp.delete('ref');
+    const hadVerse = sp.has('verse') || sp.has('ref') || sp.has('read');
+    sp.delete('verse'); sp.delete('ref'); sp.delete('read');
     const search = sp.toString();
     const next = location.pathname + (search ? '?' + search : '') + h;
     const cur = location.pathname + location.search + location.hash;
@@ -1311,7 +1493,7 @@ primeVoices();
 
 // ---------- anonymous usage counts (Abacus). Never awaited; a miss changes nothing. ----------
 const STAT_NS = 'xmachinal.github.io';
-const STAT_KEYS = { visit: 'lattice-datum-visits', search: 'lattice-datum-searches', graph: 'lattice-datum-graph-opens', voice: 'lattice-datum-voice-taps' };
+const STAT_KEYS = { visit: 'lattice-datum-visits', search: 'lattice-datum-searches', graph: 'lattice-datum-graph-opens', voice: 'lattice-datum-voice-taps', chapter: 'lattice-datum-chapter-reads' };
 let lastCountedSearch = '', searchCountTimer;
 function noteSearch(q) {
   clearTimeout(searchCountTimer);
@@ -1366,7 +1548,380 @@ function checkSyriacFont() {
 }
 $('fontDismiss').onclick = () => { $('fontNotice').style.display = 'none'; try { localStorage.setItem('bi-font-dismissed', '1'); } catch (e) { /* storage blocked */ } };
 
+function bookLabel(id) {
+  const n = BOOK_NAMES[BOOK_NO[id]] || id;
+  return n.replace(/^(\d)/, '$1 ').replace('SongofSolomon', 'Song of Solomon');
+}
+function ensureChapters() {
+  if (state.chapters) return;
+  const map = {};
+  const add = ref => {
+    const p = String(ref).split('.');
+    if (p.length !== 3 || BOOK_NO[p[0]] == null) return;
+    const ch = +p[1], v = +p[2];
+    if (!ch || !v) return;
+    if (!map[p[0]]) map[p[0]] = new Map();
+    if (!map[p[0]].has(ch)) map[p[0]].set(ch, new Set());
+    map[p[0]].get(ch).add(v);
+  };
+  for (const src of [state.idx.kjv, state.idx.vulgate, state.idx.syr_text, state.idx.verse_surface]) {
+    if (src) for (const ref in src) add(ref);
+  }
+  state.chapters = map;
+}
+function chapterList(book) { ensureChapters(); const m = state.chapters[book]; return m ? [...m.keys()].sort((a, b) => a - b) : []; }
+function verseList(book, ch) { ensureChapters(); const s = state.chapters[book] && state.chapters[book].get(ch); return s ? [...s].sort((a, b) => a - b) : []; }
+function langCovers(lang, book) {
+  const nt = (BOOK_NO[book] ?? 0) >= 39;
+  if (lang === 'grc' || lang === 'syr') return nt;
+  if (lang === 'heb') return !nt;
+  return lang === 'en' || lang === 'lat';
+}
+function plainVerse(ref, lang) {
+  if (lang === 'en') return enText(ref);
+  if (lang === 'lat') return latText(ref);
+  if (lang === 'syr') return syrText(ref);
+  if (lang === 'heb') return isNT(ref) ? '' : (preview(ref, 1e9) || '');
+  if (lang === 'grc') return isNT(ref) ? (preview(ref, 1e9) || '') : '';
+  return '';
+}
+const READ_LANGS = [['en', 'English', 'en'], ['grc', 'Greek', 'grc'], ['lat', 'Latin', 'lat'], ['heb', 'Hebrew', 'heb'], ['syr', 'Syriac', 'syr']];
+function parseReadQuery() {
+  const raw = new URLSearchParams(location.search).get('read');
+  if (raw == null) return null;
+  const s = raw.trim();
+  if (!s || s === 'books') return { book: null, ch: null, verse: null };
+  const m = s.match(/^([1-3]?\s*[A-Za-z]+)\.(\d+)(?:\.(\d+))?$/);
+  if (!m) return { book: null, ch: null, verse: null };
+  const ref = parseRef(m[1].replace(/\./g, '') + ' 1:1');
+  if (!ref) return { book: null, ch: null, verse: null };
+  return { book: ref.split('.')[0], ch: +m[2], verse: m[3] ? +m[3] : null };
+}
+function applySavedRead() {
+  try {
+    const x = JSON.parse(localStorage.getItem('ld-last-read') || 'null');
+    if (!x) return;
+    if (['en', 'grc', 'lat', 'heb', 'syr'].includes(x.lang)) state.read.lang = x.lang;
+    if (['single', 'side', 'inter'].includes(x.layout)) state.read.layout = x.layout;
+    if (x.book && BOOK_NO[x.book] != null && x.ch > 0 && !state.read.book) { state.read.book = x.book; state.read.ch = x.ch; }
+  } catch (e) { /* storage blocked */ }
+}
+function saveRead() {
+  try { localStorage.setItem('ld-last-read', JSON.stringify({ book: state.read.book, ch: state.read.ch, lang: state.read.lang, layout: state.read.layout })); } catch (e) { /* ignore */ }
+}
+function syncReadUrl() {
+  try {
+    const { book, ch, view } = state.read;
+    const q = view === 'plan' ? '?plan=1' : (book && ch && view === 'text' ? '?read=' + book + '.' + ch : '?read=books');
+    const next = location.pathname + q;
+    if (location.pathname + location.search + location.hash !== next) history.replaceState(null, '', next);
+  } catch (e) { /* file:// */ }
+}
+function markAppNav(which) {
+  for (const [id, name] of [['navSearch', 'search'], ['navRead', 'read'], ['navPlan', 'plan'], ['navLinked', 'linked']]) {
+    const b = $(id); if (b) b.classList.toggle('on', name === which);
+  }
+}
+function showStudy() {
+  stopSpeaking();
+  state.read.on = false;
+  state.read.view = 'books';
+  document.body.classList.remove('reading');
+  $('reader').hidden = true;
+  $('study').hidden = false;
+  markAppNav('search');
+  syncHash();
+}
+let lastChapterCount = '';
+function renderBookList() {
+  state.read.view = 'books';
+  $('readTitle').textContent = 'Read';
+  $('readFoot').hidden = true;
+  $('readNotes').textContent = 'Choose a book, then a chapter. Greek and Syriac are the New Testament; Hebrew is the Old Testament. Septuagint Greek and Brenton\'s English are not in this copy.';
+  const stage = $('readStage'); stage.innerHTML = '';
+  const h = document.createElement('h2'); h.textContent = 'All books'; stage.appendChild(h);
+  for (const id of BOOKS) {
+    if (BOOK_NO[id] === 0 || BOOK_NO[id] === 39) {
+      const g = document.createElement('h3'); g.textContent = BOOK_NO[id] === 0 ? 'Old Testament' : 'New Testament'; stage.appendChild(g);
+    }
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'bookbtn'; b.textContent = bookLabel(id);
+    b.onclick = () => renderChapterGrid(id);
+    stage.appendChild(b);
+  }
+  syncReadUrl();
+}
+function renderChapterGrid(book) {
+  state.read.book = book; state.read.view = 'chapters';
+  $('readTitle').textContent = bookLabel(book);
+  $('readFoot').hidden = true;
+  $('readNotes').textContent = '';
+  const stage = $('readStage'); stage.innerHTML = '';
+  const grid = document.createElement('div'); grid.className = 'ch-grid';
+  for (const ch of chapterList(book)) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = String(ch); b.setAttribute('aria-label', 'Chapter ' + ch);
+    b.onclick = () => openChapter(book, ch, null, true);
+    grid.appendChild(b);
+  }
+  stage.appendChild(grid);
+  syncReadUrl();
+}
+function stepChapter(dir) {
+  const i = BOOKS.indexOf(state.read.book);
+  if (i < 0) return null;
+  const chs = chapterList(state.read.book);
+  const at = chs.indexOf(state.read.ch);
+  if (at + dir >= 0 && at + dir < chs.length) return { book: state.read.book, ch: chs[at + dir] };
+  const j = i + dir;
+  if (j < 0 || j >= BOOKS.length) return null;
+  const nxt = chapterList(BOOKS[j]);
+  return { book: BOOKS[j], ch: dir > 0 ? nxt[0] : nxt[nxt.length - 1] };
+}
+function openChapter(book, ch, verse, count) {
+  state.read.book = book; state.read.ch = ch; state.read.verse = verse || null; state.read.view = 'text'; state.read.on = true;
+  saveRead();
+  renderChapter(count);
+  syncReadUrl();
+  if (verse) requestAnimationFrame(() => { const el = document.getElementById('rv-' + book + '-' + ch + '-' + verse); if (el) el.scrollIntoView({ block: 'center' }); });
+}
+function hitLine(ref, cls, text) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'read-hit'; b.id = 'rv-' + ref.replace(/\./g, '-');
+  const vn = document.createElement('span'); vn.className = 'read-vn'; vn.textContent = ref.split('.').pop();
+  const tx = document.createElement('span'); tx.className = cls; tx.lang = { en: 'en', grc: 'grc', lat: 'la', heb: 'he', syr: 'syc' }[cls];
+  tx.dir = cls === 'syr' || cls === 'heb' ? 'rtl' : 'ltr'; tx.textContent = text || 'No text for this verse.';
+  if (!text) tx.classList.add('read-miss');
+  b.append(vn, document.createTextNode(' '), tx);
+  b.onclick = () => openVerseFromRead(ref);
+  b.setAttribute('aria-label', 'Open ' + ref + ' in the study view');
+  return b;
+}
+function renderChapter(count) {
+  const { book, ch, lang, layout } = state.read;
+  $('readTitle').textContent = bookLabel(book) + ' ' + ch;
+  $('readFoot').hidden = false;
+  const prev = stepChapter(-1), next = stepChapter(1);
+  $('readPrev').disabled = !prev; $('readNext').disabled = !next;
+  document.querySelectorAll('#readLangs button').forEach(b => b.classList.toggle('on', b.dataset.rl === lang));
+  document.querySelectorAll('#readLayouts button').forEach(b => b.classList.toggle('on', b.dataset.layout === layout));
+  $('reader').classList.toggle('layout-side', layout === 'side');
+  $('reader').classList.toggle('layout-inter', layout === 'inter');
+  const notes = [];
+  for (const [code, label] of READ_LANGS) if (!langCovers(code, book) && (layout !== 'single' || lang === code)) notes.push(label + ' has no text for ' + (langCovers(code, 'Matt') ? 'the Old Testament' : 'the New Testament') + ' in this copy.');
+  if (!langCovers('grc', book)) notes.push('Septuagint Greek and Brenton\'s English are not in this copy.');
+  $('readNotes').textContent = [...new Set(notes)].join(' ');
+  const stage = $('readStage'); stage.innerHTML = '';
+  const verses = verseList(book, ch);
+  const langs = layout === 'single' ? [lang] : READ_LANGS.map(x => x[0]).filter(code => langCovers(code, book));
+  if (layout === 'side') {
+    const wrap = document.createElement('div'); wrap.className = 'read-side';
+    for (const code of langs) {
+      const col = document.createElement('div'); col.className = 'read-col';
+      const name = document.createElement('p'); name.className = 'read-langname'; name.textContent = READ_LANGS.find(x => x[0] === code)[1];
+      col.appendChild(name);
+      for (const v of verses) {
+        const ref = book + '.' + ch + '.' + v;
+        col.appendChild(hitLine(ref, code, plainVerse(ref, code)));
+      }
+      wrap.appendChild(col);
+    }
+    stage.appendChild(wrap);
+  } else {
+    for (const v of verses) {
+      const ref = book + '.' + ch + '.' + v;
+      if (layout === 'single') stage.appendChild(hitLine(ref, lang, plainVerse(ref, lang)));
+      else {
+        const block = document.createElement('div'); block.className = 'read-iv'; block.id = 'rv-' + ref.replace(/\./g, '-');
+        const head = document.createElement('button'); head.type = 'button'; head.className = 'read-hit';
+        head.textContent = bookLabel(book) + ' ' + ch + ':' + v;
+        head.onclick = () => openVerseFromRead(ref);
+        block.appendChild(head);
+        for (const code of langs) {
+          const t = plainVerse(ref, code);
+          const p = document.createElement('p'); p.className = 'lv ' + code;
+          p.lang = { en: 'en', grc: 'grc', lat: 'la', heb: 'he', syr: 'syc' }[code];
+          p.dir = code === 'syr' || code === 'heb' ? 'rtl' : 'ltr';
+          const lab = READ_LANGS.find(x => x[0] === code)[1];
+          p.textContent = (code === 'en' ? '' : lab + '. ') + (t || 'No text for this verse.');
+          if (!t) p.classList.add('read-miss');
+          block.appendChild(p);
+        }
+        stage.appendChild(block);
+      }
+    }
+  }
+  const key = book + '.' + ch;
+  if (count && key !== lastChapterCount) { lastChapterCount = key; try { hitStat(STAT_KEYS.chapter); } catch (e) { /* optional */ } }
+  saveRead();
+}
+function openVerseFromRead(ref) {
+  stopSpeaking();
+  state.read.on = false;
+  document.body.classList.remove('reading');
+  $('reader').hidden = true;
+  $('study').hidden = false;
+  markAppNav('search');
+  focusVerse(ref, true);
+  scrollVerseIntoView();
+  loadNote(ref);
+}
+function showRead(count) {
+  state.read.on = true;
+  document.body.classList.add('reading');
+  $('study').hidden = true;
+  $('reader').hidden = false;
+  markAppNav('read');
+  if (state.read.view === 'text' && state.read.book && state.read.ch) renderChapter(count);
+  else if (state.read.view === 'chapters' && state.read.book) renderChapterGrid(state.read.book);
+  else renderBookList();
+}
+function planKey() { try { return new Set(JSON.parse(localStorage.getItem('ld-plan') || '[]')); } catch (e) { return new Set(); } }
+function savePlan(set) { try { localStorage.setItem('ld-plan', JSON.stringify([...set])); } catch (e) { /* ignore */ } }
+function renderPlan() {
+  state.read.on = true; state.read.view = 'plan';
+  document.body.classList.add('reading');
+  $('study').hidden = true; $('reader').hidden = false;
+  markAppNav('plan');
+  $('readFoot').hidden = true;
+  $('readNotes').textContent = '';
+  const done = planKey();
+  let total = 0; BOOKS.forEach(b => { total += chapterList(b).length; });
+  let first = null;
+  const stage = $('readStage'); stage.innerHTML = '';
+  const lead = document.createElement('p');
+  lead.textContent = done.size + ' chapters marked read, of ' + total + ' in the King James canon.';
+  stage.appendChild(lead);
+  const groups = [['Old Testament', 0, 38], ['Gospels', 39, 42], ['Acts and letters', 43, 64], ['Revelation', 65, 65]];
+  for (const [title, a, z] of groups) {
+    const h = document.createElement('h3'); h.textContent = title; stage.appendChild(h);
+    for (let i = a; i <= z; i++) {
+      const book = BOOKS[i];
+      for (const ch of chapterList(book)) {
+        const id = book + '.' + ch;
+        if (!first && !done.has(id)) first = id;
+        const row = document.createElement('div'); row.className = 'row';
+        const open = document.createElement('button'); open.type = 'button'; open.textContent = bookLabel(book) + ' ' + ch;
+        open.onclick = () => openChapter(book, ch, null, true);
+        const mark = document.createElement('button'); mark.type = 'button'; mark.textContent = done.has(id) ? 'Read' : 'Mark';
+        mark.classList.toggle('on', done.has(id));
+        mark.onclick = () => { const s = planKey(); if (s.has(id)) s.delete(id); else s.add(id); savePlan(s); renderPlan(); };
+        row.append(open, mark); stage.appendChild(row);
+      }
+    }
+  }
+  $('readTitle').textContent = 'Plan';
+  const cont = document.createElement('button'); cont.type = 'button'; cont.textContent = 'Continue at ' + (first ? first.replace('.', ' ').replace(/^(\d)/, '$1 ') : 'the end');
+  cont.onclick = () => { if (!first) return; const [b, c] = first.split('.'); openChapter(b, +c, null, true); };
+  stage.insertBefore(cont, stage.children[1] || null);
+  syncReadUrl();
+}
+function renderLinked() {
+  const box = $('linkedPane');
+  if (!state.adj) { box.innerHTML = '<p class="mut">Cross-references are still loading.</p>'; return; }
+  const ranked = Object.keys(state.adj).sort((a, b) => state.adj[b].length - state.adj[a].length).slice(0, 40);
+  box.innerHTML = '<p class="mut">The verses with the most cross-references in this copy. OpenBible links kept here have at least 2 votes, so this is not the raw one-vote list.</p>';
+  ranked.forEach((r, i) => listRow(box, r, String(i + 1), state.adj[r].length + ' links'));
+}
+function loadNote(ref) {
+  const box = $('verseNote'); if (!box) return;
+  let notes = {};
+  try { notes = JSON.parse(localStorage.getItem('ld-notes') || '{}'); } catch (e) { notes = {}; }
+  box.value = notes[ref] || '';
+  box.dataset.ref = ref || '';
+}
+function stepVerse(dir) {
+  const ref = state.focus || state.viewRef; if (!ref) return;
+  const [b, c, v] = ref.split('.');
+  const verses = verseList(b, +c);
+  const at = verses.indexOf(+v);
+  if (at + dir >= 0 && at + dir < verses.length) { focusVerse(b + '.' + c + '.' + verses[at + dir]); loadNote(state.focus); return; }
+  const n = dir > 0 ? stepFrom(b, +c, 1) : stepFrom(b, +c, -1);
+  if (!n) return;
+  const vs = verseList(n.book, n.ch);
+  focusVerse(n.book + '.' + n.ch + '.' + (dir > 0 ? vs[0] : vs[vs.length - 1]));
+  loadNote(state.focus);
+}
+function stepFrom(book, ch, dir) {
+  const chs = chapterList(book), at = chs.indexOf(ch), i = BOOKS.indexOf(book);
+  if (at + dir >= 0 && at + dir < chs.length) return { book, ch: chs[at + dir] };
+  const j = i + dir; if (j < 0 || j >= BOOKS.length) return null;
+  const nxt = chapterList(BOOKS[j]);
+  return { book: BOOKS[j], ch: dir > 0 ? nxt[0] : nxt[nxt.length - 1] };
+}
+function wireRead() {
+  try { const t = localStorage.getItem('ld-theme'); if (t && t !== 'purple') document.documentElement.dataset.theme = t; } catch (e) { /* ignore */ }
+  $('navSearch').onclick = () => { showStudy(); setMode('search'); };
+  $('navRead').onclick = () => {
+    applySavedRead();
+    if (state.read.book && state.read.ch) { state.read.view = 'text'; showRead(true); }
+    else showRead(false);
+  };
+  $('navPlan').onclick = () => renderPlan();
+  $('navLinked').onclick = () => { showStudy(); setMode('linked'); markAppNav('linked'); };
+  $('readBooks').onclick = () => renderBookList();
+  $('readPrev').onclick = () => { const n = stepChapter(-1); if (n) openChapter(n.book, n.ch, null, true); };
+  $('readNext').onclick = () => { const n = stepChapter(1); if (n) openChapter(n.book, n.ch, null, true); };
+  $('readLangs').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.read.lang = b.dataset.rl; saveRead(); if (state.read.view === 'text') renderChapter(false); };
+  $('readLayouts').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.read.layout = b.dataset.layout; saveRead(); if (state.read.view === 'text') renderChapter(false); };
+  $('readAloud').onclick = () => {
+    if (state.read.view !== 'text') return;
+    const { book, ch, lang } = state.read;
+    const parts = [];
+    for (const v of verseList(book, ch)) { const t = plainVerse(book + '.' + ch + '.' + v, lang); if (t) parts.push(t); }
+    if (!parts.length) { voiceNote('No text to read in this language. ' + VOICE_HELP); return; }
+    speakChapter(lang, parts, $('readAloud'));
+  };
+  $('readStop').onclick = stopSpeaking;
+  $('readShare').onclick = () => {
+    if (!state.read.book) return;
+    const url = location.origin + location.pathname + '?read=' + state.read.book + '.' + state.read.ch;
+    const payload = { title: 'Lattice Datum — ' + bookLabel(state.read.book) + ' ' + state.read.ch, url };
+    if (typeof navigator.share === 'function') navigator.share(payload).then(() => {}, err => { if (!err || err.name !== 'AbortError') copyText(url).then(ok => voiceNote(ok ? 'Link copied' : 'Could not copy the link')); });
+    else copyText(url).then(ok => voiceNote(ok ? 'Link copied' : 'Could not copy the link'));
+  };
+  $('chooseVoices').onclick = () => {
+    const box = $('voiceFields'); box.innerHTML = '';
+    const voices = safeVoices();
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem('ld-voices') || '{}'); } catch (e) { saved = {}; }
+    for (const [code, label] of READ_LANGS) {
+      const row = document.createElement('label'); row.className = 'row'; row.textContent = label + ' ';
+      const sel = document.createElement('select'); sel.dataset.lang = code;
+      const auto = document.createElement('option'); auto.value = ''; auto.textContent = 'Automatic'; sel.appendChild(auto);
+      for (const v of voices) { const o = document.createElement('option'); o.value = v.voiceURI; o.textContent = (v.name || v.lang) + ' (' + v.lang + ')'; if (saved[code] === v.voiceURI) o.selected = true; sel.appendChild(o); }
+      sel.onchange = () => { saved[code] = sel.value; try { localStorage.setItem('ld-voices', JSON.stringify(saved)); } catch (e) { /* ignore */ } };
+      row.appendChild(sel); box.appendChild(row);
+    }
+    if (!voices.length) { const p = document.createElement('p'); p.className = 'mut'; p.textContent = 'No voices have loaded yet. ' + VOICE_HELP; box.appendChild(p); }
+    $('voiceDlg').showModal();
+  };
+  $('voiceDlgClose').onclick = () => $('voiceDlg').close();
+  $('prevVerse').onclick = () => stepVerse(-1);
+  $('nextVerse').onclick = () => stepVerse(1);
+  $('verseNote').addEventListener('input', () => {
+    const ref = $('verseNote').dataset.ref; if (!ref) return;
+    let notes = {}; try { notes = JSON.parse(localStorage.getItem('ld-notes') || '{}'); } catch (e) { notes = {}; }
+    const val = $('verseNote').value;
+    if (val) notes[ref] = val; else delete notes[ref];
+    try { localStorage.setItem('ld-notes', JSON.stringify(notes)); } catch (e) { /* ignore */ }
+  });
+  document.querySelectorAll('#samples button').forEach(b => b.onclick = () => { showStudy(); setMode('search'); $('q').value = b.dataset.sample; runSearch(); });
+  document.querySelectorAll('.themes button').forEach(b => b.onclick = () => {
+    const name = b.dataset.theme;
+    if (name === 'purple') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = name;
+    document.querySelectorAll('.themes button').forEach(x => x.classList.toggle('on', x === b));
+    try { localStorage.setItem('ld-theme', name); } catch (e) { /* ignore */ }
+    if (state.focus) render();
+  });
+  let tx = 0, ty = 0;
+  $('readStage').addEventListener('touchstart', e => { const t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
+  $('readStage').addEventListener('touchend', e => {
+    if (state.read.view !== 'text' || (e.target.closest && e.target.closest('.read-side'))) return;
+    const t = e.changedTouches[0]; const dx = t.clientX - tx, dy = t.clientY - ty;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy)) return;
+    const n = stepChapter(dx < 0 ? 1 : -1); if (n) openChapter(n.book, n.ch, null, true);
+  }, { passive: true });
+}
 setMode('search');
+wireRead();
 init().catch(err => { $('status').innerHTML = `<span class="err">Startup error: ${esc(err.message)}</span>`; console.error(err); });
 </script>
 </body>

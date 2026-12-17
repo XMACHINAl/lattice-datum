@@ -90,7 +90,11 @@ voice is installed.
 **Top verses** lists the 50 most central verses (range-free), and **Recent** lists the verses you've opened. Click
 any of them to focus it.
 
+**Read** (header) opens a book, then a chapter, as continuous text. `?read=John.3` opens that chapter. **Single**, **Side by side**, and **Interlinear** change the layout. **Plan** marks chapters read on this device. **Most linked** lists verses by how many cross-references they have. A note under a verse is stored in this browser.
+
 **Keyboard:** `/` focuses the search box, `Esc` clears it, and `Alt+←` goes back. On a phone those hints are hidden. The search box stays on screen, **Clear** empties it, and the verse text below is shown in full (the page scrolls; the graph follows).
+
+Read-aloud speaks with a matching voice when the device has one. Otherwise Hebrew and Greek are transliterated and read in English, Latin uses Italian, then Spanish, then English, and Syriac is romanized and read in English or Italian. The page says which fallback it used.
 
 **Share this verse.** The control above the verse text copies a link to that verse, or opens the system share sheet
 when the browser offers one. A copied link looks like
@@ -119,6 +123,7 @@ otherwise keep an old body.
 - Searches: <https://abacus.jasoncameron.dev/get/xmachinal.github.io/lattice-datum-searches>
 - Cross-reference graph opens: <https://abacus.jasoncameron.dev/get/xmachinal.github.io/lattice-datum-graph-opens>
 - Read-aloud taps: <https://abacus.jasoncameron.dev/get/xmachinal.github.io/lattice-datum-voice-taps>
+- Chapter reads: <https://abacus.jasoncameron.dev/get/xmachinal.github.io/lattice-datum-chapter-reads>
 
 When a count has been read, the page shows the visit total in the footer.
 
