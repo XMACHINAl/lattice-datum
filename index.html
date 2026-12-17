@@ -6,12 +6,12 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>Lattice Datum: English, Greek, Latin, Hebrew and Syriac with voice and a cross-reference graph</title>
-<meta name="description" content="Read and search scripture in English, Greek, Latin, Hebrew and Syriac, hear any verse read aloud with voice mode, and walk the cross-reference graph around it.">
+<meta name="description" content="Read and search scripture in English, Greek, Latin, Hebrew, Syriac and the Septuagint, hear any verse read aloud with voice mode, and walk the cross-reference graph around it.">
 <link rel="canonical" href="https://xmachinal.github.io/lattice-datum/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lattice Datum">
 <meta property="og:title" content="Lattice Datum: English, Greek, Latin, Hebrew and Syriac with voice and a cross-reference graph">
-<meta property="og:description" content="Read and search scripture in English, Greek, Latin, Hebrew and Syriac, hear any verse read aloud with voice mode, and walk the cross-reference graph around it.">
+<meta property="og:description" content="Read and search scripture in English, Greek, Latin, Hebrew, Syriac and the Septuagint, hear any verse read aloud with voice mode, and walk the cross-reference graph around it.">
 <meta property="og:url" content="https://xmachinal.github.io/lattice-datum/">
 <meta property="og:image" content="https://xmachinal.github.io/lattice-datum/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Lattice Datum: English, Greek, Latin, Hebrew and Syriac, with voice and a cross-reference graph">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lattice Datum: English, Greek, Latin, Hebrew and Syriac with voice and a cross-reference graph">
-<meta name="twitter:description" content="Read and search scripture in English, Greek, Latin, Hebrew and Syriac, hear any verse read aloud with voice mode, and walk the cross-reference graph around it.">
+<meta name="twitter:description" content="Read and search scripture in English, Greek, Latin, Hebrew, Syriac and the Septuagint, hear any verse read aloud with voice mode, and walk the cross-reference graph around it.">
 <meta name="twitter:image" content="https://xmachinal.github.io/lattice-datum/og.jpg">
 <meta name="twitter:image:alt" content="Lattice Datum: English, Greek, Latin, Hebrew and Syriac, with voice and a cross-reference graph">
 <meta name="theme-color" content="#5c2d82" media="(prefers-color-scheme: light)">
@@ -46,7 +46,8 @@
   body { margin:0; font:14px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--fg); display:flex; flex-direction:column; }
   [hidden] { display:none !important; }
   .heb { font-family:'SBL Hebrew','Ezra SIL','Noto Serif Hebrew','Noto Sans Hebrew','Taamey Frank CLM','Cardo','Times New Roman',serif; font-size:1.12em; }
-  .grc { font-family:'SBL Greek','Gentium Plus','Gentium Book Plus','Noto Serif','Cardo','Times New Roman',serif; }
+  .grc, .lxx { font-family:'SBL Greek','Gentium Plus','Gentium Book Plus','Noto Serif','Cardo','Times New Roman',serif; }
+  .brenton { font-family:Georgia,'Iowan Old Style','Palatino Linotype',Palatino,'Times New Roman',serif; }
   .syr { font-family:'Noto Sans Syriac','Noto Sans Syriac Western','Noto Sans Syriac Eastern','Estrangelo Edessa','Serto Jerusalem','East Syriac Adiabene',serif; direction:rtl; unicode-bidi:isolate; font-size:1.08em; }
   .en, .lat { font-family:Georgia,'Iowan Old Style','Palatino Linotype',Palatino,'Times New Roman',serif; }
   header { padding:8px 16px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
@@ -86,7 +87,7 @@
   .refrow .pv, .toprow .pv { white-space:nowrap; }
   .pv.en, .pv.lat { font-size:13.5px; }
   .pv.lat { color:var(--lat); }
-  .pv.heb, .pv.grc { color:var(--orig); font-size:14px; }
+  .pv.heb, .pv.grc, .pv.lxx { color:var(--orig); font-size:14px; }
   .pv.syr { color:var(--syr); font-size:14px; }
   button.pv { width:100%; margin:0; padding:1px 0; border:0; border-radius:4px; background:transparent; color:inherit; text-align:start; font-size:inherit; line-height:inherit; }
   button.pv:hover { border-color:transparent; background:color-mix(in srgb, var(--goldbg) 70%, transparent); }
@@ -110,6 +111,10 @@
   #preview .pv.en, #preview .pv.lat { font-size:15.5px; }
   #stopSpeak:not(:disabled) { background:var(--acc); color:var(--onfg); border-color:var(--acc); font-weight:600; }
   #preview .meta { font-size:12px; color:var(--mut); margin-top:4px; }
+  #xlist { max-height:12em; overflow:auto; padding:4px 12px 8px; border-bottom:1px solid var(--line); background:var(--panel); }
+  #xlist button { display:flex; width:100%; justify-content:space-between; gap:8px; margin:2px 0; text-align:start; min-height:44px; align-items:center; }
+  #xlist .vote { color:var(--gold); font-variant-numeric:tabular-nums; }
+  .note-tools { display:flex; gap:6px; padding:0 14px 8px; flex-wrap:wrap; }
   #legend { padding:4px 12px; font-size:12px; color:var(--mut); display:none; border-bottom:1px solid var(--line); background:var(--panel); }
   #legend span.it { margin-right:12px; white-space:nowrap; cursor:default; display:inline-block; }
   #svg { flex:1; width:100%; min-height:280px; }
@@ -184,7 +189,7 @@
     #sideTop { position:sticky; top:0; z-index:4; background:var(--panel); border-bottom:1px solid var(--line); }
     #sideBody { overflow:visible; max-height:none; }
     #graphwrap { display:flex; flex-direction:column; }
-    #graphbar, #versebar, #legend, #preview { flex:none; }
+    #graphbar, #versebar, #legend, #preview, #xlist, .note-tools, .themes { flex:none; }
     #preview { max-height:none; overflow:visible; }
     #svg { flex:none; height:68vh; min-height:320px; }
   }
@@ -263,8 +268,15 @@
       <span id="voiceNote" class="share-status" role="status" aria-live="polite"></span>
     </div>
     <div id="preview"></div>
+    <div id="xlist" hidden></div>
     <label class="note-label" for="verseNote">A note on this verse. It is saved on this device.</label>
     <textarea id="verseNote" rows="3" placeholder="Write a note…"></textarea>
+    <div class="note-tools">
+      <button type="button" id="exportNotes">Export notes</button>
+      <button type="button" id="importNotes">Import notes</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <span id="noteStatus" class="share-status" role="status"></span>
+    </div>
     <div class="themes" role="group" aria-label="Colour theme">
       <button type="button" data-theme="purple" class="on" title="Purple and gold">purple</button>
       <button type="button" data-theme="gold" title="Gold">gold</button>
@@ -280,7 +292,7 @@
     <button type="button" id="readBooks">Books</button>
     <h2 id="readTitle">Read</h2>
     <div class="tabs" id="readLangs" role="group" aria-label="Reading language">
-      <button type="button" data-rl="en" class="on">English</button><button type="button" data-rl="grc">Greek</button><button type="button" data-rl="lat">Latin</button><button type="button" data-rl="heb">Hebrew</button><button type="button" data-rl="syr">Syriac</button>
+      <button type="button" data-rl="en" class="on">English</button><button type="button" data-rl="heb">Hebrew</button><button type="button" data-rl="lxx">Septuagint</button><button type="button" data-rl="brenton">Brenton</button><button type="button" data-rl="grc">Greek</button><button type="button" data-rl="syr">Syriac</button><button type="button" data-rl="lat">Latin</button>
     </div>
     <div class="tabs" id="readLayouts" role="group" aria-label="Reading layout">
       <button type="button" data-layout="single" class="on">Single</button><button type="button" data-layout="side">Side by side</button><button type="button" data-layout="inter">Interlinear</button>
@@ -308,16 +320,18 @@
 </dialog>
 <dialog id="about">
   <h2>About &amp; sources</h2>
-  <p>Lattice Datum searches the Hebrew Bible, the Greek New Testament, the Clementine Latin Vulgate, the Syriac Peshitta New Testament and the King James Version, and draws the cross-references around any verse. Click a verse line to hear it read aloud by your device. The texts and the graph run in this page. An anonymous counter may record a visit, a search, a graph opening, or a read-aloud tap; the page does not wait on that request, and it sends no cookies or personal data.</p>
+  <p>Lattice Datum searches the Hebrew Bible, the Greek New Testament, the Septuagint, Brenton's English Septuagint, the Clementine Latin Vulgate, the Syriac Peshitta New Testament and the King James Version, and draws the cross-references around any verse. Click a verse line to hear it read aloud by your device. The texts and the graph run in this page. Notes stay on this device; export them as a JSON file to move them. An anonymous counter may record a visit, a search, a graph opening, a chapter, or a read-aloud tap; the page does not wait on that request, and it sends no cookies or personal data.</p>
   <h3>Texts and data</h3>
   <ul>
     <li><b>Hebrew Bible:</b> Westminster Leningrad Codex (public domain) with morphology and lemmas from the <b>Open Scriptures Hebrew Bible</b> (OSHB/morphhb, CC BY 4.0). Hebrew verse numbers are mapped to English numbering with OSHB's VerseMap.</li>
     <li><b>Hebrew lexicon:</b> <b>HebrewLexicon</b> by Open Scriptures (HebrewStrong.xml, CC BY 4.0), used for Strong's glosses and transliteration.</li>
     <li><b>Greek New Testament:</b> <b>unfoldingWord Greek New Testament</b> (UGNT, CC BY-SA 4.0) from Door43.</li>
     <li><b>Syriac New Testament:</b> British and Foreign Bible Society 1905 <b>Peshitta</b> (public domain), as distributed in CrossWire's SWORD module "Peshitta" (DistributionLicense: Public Domain; courtesy John Richards). Consonantal text, word-form search only.</li>
+    <li><b>Septuagint:</b> Henry Barclay Swete, <i>The Old Testament in Greek</i> (public domain), the <code>greek_lxx</code> text in <b>brain-fuel/bible</b>. Psalms are shown on King James numbers, so Psalm 23 is the shepherd psalm. Some other books keep Septuagint verse divisions, so a line can differ from the King James verse beside it.</li>
+    <li><b>Brenton:</b> Sir Lancelot C. L. Brenton, <i>The Septuagint Version of the Old Testament, according to the Vatican Text, translated into English</i> (London, 1844; the eBible introduction is dated 1851), public domain, from <b>eBible.org</b> <code>eng-Brenton</code>. Psalms follow the King James numbers. Nehemiah and canonical Esther are not separate books in this edition.</li>
     <li><b>Latin:</b> <b>Clementine Vulgate</b> (public domain), from the chapter files in <b>brain-fuel/bible</b>. Verses sit on King James numbers; where the Vulgate numbering differs, the alignment follows STEPBible's TVTMS (CC BY 4.0, Tyndale House, Cambridge). Ten King James verses have no verse of their own in this edition.</li>
     <li><b>English:</b> <b>King James Version</b> (public domain), from the thiagobodruk/bible JSON edition.</li>
-    <li><b>Cross-references:</b> <b>OpenBible.info</b> cross-reference data (CC BY), kept where at least 2 users voted for the link.</li>
+    <li><b>Cross-references:</b> <b>OpenBible.info</b> cross-reference data (CC BY). Every positive vote is kept, including a single vote. The number on a suggestion is that vote count. Negative votes are dropped.</li>
     <li><b>Centrality and communities:</b> computed for this project on the range-free OpenBible graph (degree, betweenness, harmonic closeness, combined rank; Louvain communities). Method and labels: <code>docs/centrality_report_range_free.md</code>.</li>
     <li><b>Syriac → Greek hints:</b> statistical verse co-occurrence (Dice score) between Syriac word forms and Greek Strong's numbers. They're hints, not a word alignment.</li>
   </ul>
@@ -343,7 +357,7 @@ const FIRST = ['verse_surface', 'kjv', 'vulgate', 'syr_text', 'versemap'];   // 
 const LAZY = new Set(['surface']);   // surface.json.gz (word id -> word object) is ~7 MB gz / 57 MB JSON: load only on request
 const RESULT_KEYS = 60, RESULT_REFS = 600, HISTORY_MAX = 30;
 
-const state = { adj: null, maxDeg: 1, idx: {}, norm: {}, focus: null, viewRef: null, depth: 1, history: [], recent: [], lang: 'all', mode: 'search',
+const state = { adj: null, xref: {}, maxDeg: 1, idx: {}, norm: {}, focus: null, viewRef: null, depth: 1, history: [], recent: [], lang: 'all', mode: 'search',
   colorBy: 'dist', sizeBy: 'xref', ready: false, pendingRef: 'John.3.16', openedFromShare: false,
   read: { on: false, book: null, ch: null, verse: null, lang: 'en', layout: 'single', view: 'books' }, chapters: null };
 const $ = id => document.getElementById(id);
@@ -401,10 +415,19 @@ async function loadData(file) {
   return gunzipToJSON(b64ToBytes(b64));
 }
 
-function setCrossrefs(adj) {
+function setCrossrefs(raw) {
+  const adj = {};
+  state.xref = raw || {};
+  let m = 1;
+  for (const k in raw) {
+    const row = raw[k] || [];
+    const ids = row.length && Array.isArray(row[0]) ? row.map(x => x[0]) : row;
+    adj[k] = ids;
+    if (ids.length > m) m = ids.length;
+  }
   state.adj = adj;
-  let m = 1; for (const k in adj) if (adj[k].length > m) m = adj[k].length;
   state.maxDeg = m;
+  state.xrefRank = null;
 }
 function setIndex(name, data) {
   state.idx[name] = (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
@@ -829,7 +852,24 @@ function addKeyRow(label, note, onclick, stat, kind) {
 // ---------- verse text helpers ----------
 const isNT = ref => (BOOK_NO[ref.split('.')[0]] ?? 0) >= 39;
 const words = (s, n) => { const w = s.split(/\s+/); return w.length > n ? w.slice(0, n).join(' ') + ' …' : s; };
-const LINE_META = { en: ['en', 'English'], heb: ['he', 'Hebrew'], grc: ['grc', 'Greek'], lat: ['la', 'Latin'], syr: ['syc', 'Syriac'] };
+const LINE_META = { en: ['en', 'English'], heb: ['he', 'Hebrew'], grc: ['grc', 'Greek'], lat: ['la', 'Latin'], syr: ['syc', 'Syriac'], lxx: ['grc', 'Septuagint'], brenton: ['en', 'Brenton'] };
+const SPEECH_CLS = { lxx: 'grc', brenton: 'en' };
+const extraText = { lxx: {}, brenton: {} };
+const extraLoad = {};
+function extraVerse(kind, ref) {
+  const [b, c, v] = ref.split('.');
+  const book = extraText[kind][b];
+  return book ? (book[c + '.' + v] || '') : '';
+}
+function ensureSeptuagint(book) {
+  if (!book || (BOOK_NO[book] ?? 99) >= 39) return Promise.resolve();
+  if (!extraLoad[book]) {
+    extraLoad[book] = Promise.all(['lxx', 'brenton'].map(kind =>
+      loadData(kind + '/' + book).then(d => { extraText[kind][book] = d || {}; }, () => { extraText[kind][book] = {}; })
+    ));
+  }
+  return extraLoad[book];
+}
 const VOICE_PREFS = {
   en: ['en-US', 'en-GB', 'en-AU', 'en'],
   grc: ['el-GR', 'el', 'grc'],
@@ -1009,37 +1049,49 @@ function primeVoices() {
     speechSynthesis.addEventListener('voiceschanged', pull);
   } catch (e) { /* this browser has no speech */ }
 }
-function verseLines(ref, n) {   // English, then Hebrew or Greek, then Latin, then Syriac
+function verseLines(ref, n) {   // English, original, Septuagint and Brenton for the OT, Vulgate, Syriac
   const out = [];
+  const add = (cls, text, label) => {
+    if (!text) return;
+    const body = n ? words(text, (cls === 'en' || cls === 'lat' || cls === 'brenton') ? n + 8 : n) : text;
+    out.push({ cls, full: text, display: label ? label + '. ' + body : body });
+  };
   const en = enText(ref);
-  if (en) out.push({ cls: 'en', full: en, display: n ? words(en, n + 8) : en });
-  const origCls = isNT(ref) ? 'grc' : 'heb';
+  if (en) add('en', en, '');
   const orig = preview(ref, 1e9);
-  if (orig) out.push({ cls: origCls, full: orig, display: n ? preview(ref, n) : orig });
+  if (isNT(ref)) { if (orig) add('grc', n ? preview(ref, n) : orig, 'Greek'); }
+  else if (orig) add('heb', n ? preview(ref, n) : orig, 'Hebrew');
+  if (!isNT(ref)) {
+    const lx = extraVerse('lxx', ref); if (lx) add('lxx', lx, 'Septuagint');
+    const br = extraVerse('brenton', ref); if (br) add('brenton', br, 'Brenton');
+    const book = ref.split('.')[0];
+    if (extraText.lxx[book] && !lx) out.push({ note: 'No Septuagint text for this verse.' });
+    if (extraText.brenton[book] && !br && Object.keys(extraText.brenton[book]).length) out.push({ note: 'No Brenton text for this verse.' });
+    if (extraText.brenton[book] && !Object.keys(extraText.brenton[book]).length) out.push({ note: 'Brenton has no text for this book in the 1851 edition used here.' });
+  }
   const la = latText(ref);
-  if (la) out.push({ cls: 'lat', full: la, display: n ? words(la, n + 8) : la });
+  if (la) add('lat', la, 'Vulgate');
   else if (en || orig) out.push({ note: 'No separate verse in the Clementine Vulgate.' });
-  const sy = syrText(ref);
-  if (sy) out.push({ cls: 'syr', full: sy, display: n ? words(sy, n) : sy });
+  if (isNT(ref)) { const sy = syrText(ref); if (sy) add('syr', sy, 'Syriac'); }
   return out;
 }
 function lineButton(cls, display, full, ref) {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = `pv ${cls}`;
-  const [lang, name] = LINE_META[cls];
+  const [lang, name] = LINE_META[cls] || ['en', cls];
   b.lang = lang;
-  b.dir = cls === 'en' || cls === 'lat' ? 'ltr' : 'auto';
+  b.dir = cls === 'syr' || cls === 'heb' ? 'rtl' : 'ltr';
   b.textContent = display;
   b.setAttribute('aria-label', `Read ${ref} in ${name}`);
-  b.onclick = () => readAloud(b, cls, full, ref);
+  b.onclick = () => readAloud(b, SPEECH_CLS[cls] || cls, full, ref);
   return b;
 }
 function plainLine(cls, display) {
   const s = document.createElement('span');
   s.className = `pv ${cls}`;
-  s.dir = cls === 'en' || cls === 'lat' ? 'ltr' : 'auto';
-  s.lang = LINE_META[cls][0];
+  s.dir = cls === 'syr' || cls === 'heb' ? 'rtl' : 'ltr';
+  s.lang = (LINE_META[cls] || ['en'])[0];
   s.textContent = display;
   return s;
 }
@@ -1250,6 +1302,36 @@ function paintPreview(ref) {
   pv.classList.add('hl');
   appendLines(pv, ref, 0);
   const meta = document.createElement('div'); meta.className = 'meta'; meta.id = 'centMeta'; meta.innerHTML = centLine(ref); pv.appendChild(meta);
+  renderXlist(ref);
+}
+function xrefRow(ref) {
+  const row = (state.xref && state.xref[ref]) || [];
+  if (row.length && Array.isArray(row[0])) return row;
+  return (state.adj && state.adj[ref] || []).map(id => [id, null]);
+}
+function voteSum(ref) {
+  return xrefRow(ref).reduce((s, x) => s + (x[1] || 0), 0);
+}
+function renderXlist(ref) {
+  const box = $('xlist');
+  if (!box) return;
+  const row = ref ? xrefRow(ref) : [];
+  if (!row.length) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  box.innerHTML = '';
+  const note = document.createElement('p');
+  note.className = 'mut';
+  note.textContent = 'OpenBible suggestions. The number is how many contributors linked this verse. Every positive vote is kept, including a single vote.';
+  box.appendChild(note);
+  row.forEach(([id, votes]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const name = document.createElement('span'); name.textContent = id;
+    const vote = document.createElement('span'); vote.className = 'vote'; vote.textContent = votes == null ? '' : String(votes);
+    b.append(name, vote);
+    b.onclick = () => focusVerse(id);
+    box.appendChild(b);
+  });
 }
 function setShareTarget(ref) {
   state.viewRef = ref;
@@ -1272,6 +1354,10 @@ function focusVerse(ref, push = true) {
   setShareTarget(ref);
   $('back').disabled = !state.history.length;
   const shareLanding = state.openedFromShare && ref === state.pendingRef;
+  const book = ref.split('.')[0];
+  ensureSeptuagint(book).then(() => {
+    if ((state.focus || state.viewRef) === ref) { paintPreview(ref); if (state.read.on && state.read.book === book && state.read.view === 'text') renderChapter(false); }
+  });
   if (!state.adj[ref]) {
     state.focus = null;
     $('gmsg').className = ''; $('gmsg').textContent = `${ref} has no cross-references in this dataset.`;
@@ -1279,6 +1365,7 @@ function focusVerse(ref, push = true) {
     if (enText(ref) || latText(ref) || preview(ref) || syrText(ref)) paintPreview(ref);
     else { $('preview').innerHTML = ''; $('preview').classList.remove('hl'); }
     $('focusLabel').textContent = ref + hebNote(ref);
+    loadNote(ref);
     syncHash();
     if (shareLanding || (push && changed)) scrollVerseIntoView();
     if (shareLanding) state.openedFromShare = false;
@@ -1574,7 +1661,7 @@ function verseList(book, ch) { ensureChapters(); const s = state.chapters[book] 
 function langCovers(lang, book) {
   const nt = (BOOK_NO[book] ?? 0) >= 39;
   if (lang === 'grc' || lang === 'syr') return nt;
-  if (lang === 'heb') return !nt;
+  if (lang === 'heb' || lang === 'lxx' || lang === 'brenton') return !nt;
   return lang === 'en' || lang === 'lat';
 }
 function plainVerse(ref, lang) {
@@ -1583,9 +1670,12 @@ function plainVerse(ref, lang) {
   if (lang === 'syr') return syrText(ref);
   if (lang === 'heb') return isNT(ref) ? '' : (preview(ref, 1e9) || '');
   if (lang === 'grc') return isNT(ref) ? (preview(ref, 1e9) || '') : '';
+  if (lang === 'lxx') return extraVerse('lxx', ref);
+  if (lang === 'brenton') return extraVerse('brenton', ref);
   return '';
 }
-const READ_LANGS = [['en', 'English', 'en'], ['grc', 'Greek', 'grc'], ['lat', 'Latin', 'lat'], ['heb', 'Hebrew', 'heb'], ['syr', 'Syriac', 'syr']];
+const READ_LANGS = [['en', 'English'], ['heb', 'Hebrew'], ['lxx', 'Septuagint'], ['brenton', 'Brenton'], ['grc', 'Greek'], ['syr', 'Syriac'], ['lat', 'Vulgate']];
+const READ_LANG_ATTR = { en: 'en', grc: 'grc', lxx: 'grc', lat: 'la', heb: 'he', syr: 'syc', brenton: 'en' };
 function parseReadQuery() {
   const raw = new URLSearchParams(location.search).get('read');
   if (raw == null) return null;
@@ -1601,7 +1691,7 @@ function applySavedRead() {
   try {
     const x = JSON.parse(localStorage.getItem('ld-last-read') || 'null');
     if (!x) return;
-    if (['en', 'grc', 'lat', 'heb', 'syr'].includes(x.lang)) state.read.lang = x.lang;
+    if (READ_LANGS.some(pair => pair[0] === x.lang)) state.read.lang = x.lang;
     if (['single', 'side', 'inter'].includes(x.layout)) state.read.layout = x.layout;
     if (x.book && BOOK_NO[x.book] != null && x.ch > 0 && !state.read.book) { state.read.book = x.book; state.read.ch = x.ch; }
   } catch (e) { /* storage blocked */ }
@@ -1637,7 +1727,7 @@ function renderBookList() {
   state.read.view = 'books';
   $('readTitle').textContent = 'Read';
   $('readFoot').hidden = true;
-  $('readNotes').textContent = 'Choose a book, then a chapter. Greek and Syriac are the New Testament; Hebrew is the Old Testament. Septuagint Greek and Brenton\'s English are not in this copy.';
+  $('readNotes').textContent = 'Choose a book, then a chapter. Hebrew, Septuagint, and Brenton are the Old Testament. Greek and Syriac are the New Testament.';
   const stage = $('readStage'); stage.innerHTML = '';
   const h = document.createElement('h2'); h.textContent = 'All books'; stage.appendChild(h);
   for (const id of BOOKS) {
@@ -1687,7 +1777,7 @@ function hitLine(ref, cls, text) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'read-hit'; b.id = 'rv-' + ref.replace(/\./g, '-');
   const vn = document.createElement('span'); vn.className = 'read-vn'; vn.textContent = ref.split('.').pop();
-  const tx = document.createElement('span'); tx.className = cls; tx.lang = { en: 'en', grc: 'grc', lat: 'la', heb: 'he', syr: 'syc' }[cls];
+  const tx = document.createElement('span'); tx.className = cls; tx.lang = READ_LANG_ATTR[cls] || 'en';
   tx.dir = cls === 'syr' || cls === 'heb' ? 'rtl' : 'ltr'; tx.textContent = text || 'No text for this verse.';
   if (!text) tx.classList.add('read-miss');
   b.append(vn, document.createTextNode(' '), tx);
@@ -1697,6 +1787,11 @@ function hitLine(ref, cls, text) {
 }
 function renderChapter(count) {
   const { book, ch, lang, layout } = state.read;
+  if (book && (BOOK_NO[book] ?? 99) < 39 && !extraText.lxx[book] && !extraLoad[book]) {
+    ensureSeptuagint(book).then(() => {
+      if (state.read.book === book && state.read.ch === ch && state.read.view === 'text') renderChapter(false);
+    });
+  }
   $('readTitle').textContent = bookLabel(book) + ' ' + ch;
   $('readFoot').hidden = false;
   const prev = stepChapter(-1), next = stepChapter(1);
@@ -1707,7 +1802,8 @@ function renderChapter(count) {
   $('reader').classList.toggle('layout-inter', layout === 'inter');
   const notes = [];
   for (const [code, label] of READ_LANGS) if (!langCovers(code, book) && (layout !== 'single' || lang === code)) notes.push(label + ' has no text for ' + (langCovers(code, 'Matt') ? 'the Old Testament' : 'the New Testament') + ' in this copy.');
-  if (!langCovers('grc', book)) notes.push('Septuagint Greek and Brenton\'s English are not in this copy.');
+  if (book === 'Ps') notes.push('Psalms in the Septuagint and in Brenton are shown on King James numbers, so Psalm 23 is the shepherd psalm.');
+  if (!langCovers('grc', book) && extraText.brenton[book] && !Object.keys(extraText.brenton[book]).length) notes.push('Brenton has no separate text for this book in the 1851 edition used here.');
   $('readNotes').textContent = [...new Set(notes)].join(' ');
   const stage = $('readStage'); stage.innerHTML = '';
   const verses = verseList(book, ch);
@@ -1738,7 +1834,7 @@ function renderChapter(count) {
         for (const code of langs) {
           const t = plainVerse(ref, code);
           const p = document.createElement('p'); p.className = 'lv ' + code;
-          p.lang = { en: 'en', grc: 'grc', lat: 'la', heb: 'he', syr: 'syc' }[code];
+          p.lang = READ_LANG_ATTR[code] || 'en';
           p.dir = code === 'syr' || code === 'heb' ? 'rtl' : 'ltr';
           const lab = READ_LANGS.find(x => x[0] === code)[1];
           p.textContent = (code === 'en' ? '' : lab + '. ') + (t || 'No text for this verse.');
@@ -1817,9 +1913,9 @@ function renderPlan() {
 function renderLinked() {
   const box = $('linkedPane');
   if (!state.adj) { box.innerHTML = '<p class="mut">Cross-references are still loading.</p>'; return; }
-  const ranked = Object.keys(state.adj).sort((a, b) => state.adj[b].length - state.adj[a].length).slice(0, 40);
-  box.innerHTML = '<p class="mut">The verses with the most cross-references in this copy. OpenBible links kept here have at least 2 votes, so this is not the raw one-vote list.</p>';
-  ranked.forEach((r, i) => listRow(box, r, String(i + 1), state.adj[r].length + ' links'));
+  const ranked = Object.keys(state.adj).sort((a, b) => voteSum(b) - voteSum(a) || state.adj[b].length - state.adj[a].length).slice(0, 40);
+  box.innerHTML = '<p class="mut">The verses OpenBible contributors linked with the most votes. Every positive vote counts, including a single vote. The first number is the vote total; the second is how many verses are linked.</p>';
+  ranked.forEach((r, i) => listRow(box, r, String(i + 1), voteSum(r).toLocaleString() + ' votes · ' + state.adj[r].length + ' links'));
 }
 function loadNote(ref) {
   const box = $('verseNote'); if (!box) return;
@@ -1866,9 +1962,10 @@ function wireRead() {
     if (state.read.view !== 'text') return;
     const { book, ch, lang } = state.read;
     const parts = [];
+    const speechLang = SPEECH_CLS[lang] || lang;
     for (const v of verseList(book, ch)) { const t = plainVerse(book + '.' + ch + '.' + v, lang); if (t) parts.push(t); }
     if (!parts.length) { voiceNote('No text to read in this language. ' + VOICE_HELP); return; }
-    speakChapter(lang, parts, $('readAloud'));
+    speakChapter(speechLang, parts, $('readAloud'));
   };
   $('readStop').onclick = stopSpeaking;
   $('readShare').onclick = () => {
@@ -1896,6 +1993,42 @@ function wireRead() {
   $('voiceDlgClose').onclick = () => $('voiceDlg').close();
   $('prevVerse').onclick = () => stepVerse(-1);
   $('nextVerse').onclick = () => stepVerse(1);
+  $('exportNotes').onclick = () => {
+    let notes = {};
+    try { notes = JSON.parse(localStorage.getItem('ld-notes') || '{}'); } catch (e) { notes = {}; }
+    const blob = new Blob([JSON.stringify({ app: 'lattice-datum', notes }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'lattice-datum-notes.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $('noteStatus').textContent = 'Notes exported as JSON. Move that file to another device and use Import notes.';
+  };
+  $('importNotes').onclick = () => $('importFile').click();
+  $('importFile').addEventListener('change', () => {
+    const file = $('importFile').files && $('importFile').files[0];
+    $('importFile').value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || ''));
+        const incoming = data && data.notes && typeof data.notes === 'object' && !Array.isArray(data.notes) ? data.notes : data;
+        if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) throw new Error('bad');
+        let notes = {};
+        try { notes = JSON.parse(localStorage.getItem('ld-notes') || '{}'); } catch (e) { notes = {}; }
+        let n = 0;
+        for (const key of Object.keys(incoming)) {
+          if (typeof incoming[key] === 'string' && parseRef(key)) { if (incoming[key]) notes[key] = incoming[key]; else delete notes[key]; n++; }
+        }
+        try { localStorage.setItem('ld-notes', JSON.stringify(notes)); } catch (e) { /* ignore */ }
+        const ref = $('verseNote').dataset.ref;
+        if (ref) loadNote(ref);
+        $('noteStatus').textContent = 'Imported ' + n + ' notes onto this device.';
+      } catch (e) { $('noteStatus').textContent = 'That file is not a notes export.'; }
+    };
+    reader.readAsText(file);
+  });
   $('verseNote').addEventListener('input', () => {
     const ref = $('verseNote').dataset.ref; if (!ref) return;
     let notes = {}; try { notes = JSON.parse(localStorage.getItem('ld-notes') || '{}'); } catch (e) { notes = {}; }

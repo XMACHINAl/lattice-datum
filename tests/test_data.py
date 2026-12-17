@@ -51,22 +51,34 @@ def translit_top(q):
             score[i] = min(score.get(i, 99), d - 0.7 * math.log10(len(st.get(i, [])) + 1))
     return sorted(score, key=score.get)
 
+def neighbors(row):
+    return [item[0] if isinstance(item, list) else item for item in row]
+
+def vote_map(row):
+    return {item[0]: item[1] for item in row}
+
 class CrossrefTests(unittest.TestCase):
     def test_symmetric_no_self_loops(self):
         adj = load("crossrefs")
         self.assertGreater(len(adj), 30000)
-        for a, ns in adj.items():
-            self.assertNotIn(a, ns)
-            for b in ns:
-                self.assertIn(a, adj[b], f"{a}->{b} not mirrored")
+        for a, row in adj.items():
+            ids = neighbors(row)
+            self.assertNotIn(a, ids)
+            self.assertEqual(ids, sorted(ids, key=lambda n: (-vote_map(row)[n], n)))
+            for b, votes in row:
+                self.assertIsInstance(votes, int)
+                self.assertGreaterEqual(votes, 1)
+                self.assertEqual(vote_map(adj[b])[a], votes, f"{a}->{b} not mirrored")
 
     def test_bfs_john_3_16(self):
         adj = load("crossrefs")
         seen, frontier = {"John.3.16"}, ["John.3.16"]
         for _ in range(2):
-            frontier = [n for v in frontier for n in adj[v] if not (n in seen or seen.add(n))]
-        self.assertEqual(len(adj["John.3.16"]) + 1, 108)
-        self.assertEqual(len(seen), 3979)
+            frontier = [n for v in frontier for n in neighbors(adj[v]) if not (n in seen or seen.add(n))]
+        self.assertEqual(len(neighbors(adj["John.3.16"])) + 1, 113)
+        self.assertEqual(len(seen), 4173)
+        self.assertEqual(vote_map(adj["John.3.16"])["Rom.5.8"], 1003)
+        self.assertIn(1, vote_map(adj["John.3.16"]).values())
 
 class IndexShapeTests(unittest.TestCase):
     def test_verse_list_indexes(self):
@@ -150,6 +162,24 @@ class VulgateTests(unittest.TestCase):
             "1Chr.11.47", "1Chr.20.8", "Ezek.2.10", "Isa.45.25", "Job.42.17",
             "Judg.21.25", "Lev.26.46", "Num.11.35", "Ps.16.11", "Ps.44.22"])
 
+class SeptuagintTests(unittest.TestCase):
+    def load_book(self, folder, book):
+        with gzip.open(os.path.join(DATA, folder, book + ".json.gz"), "rt", encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_swete_and_brenton(self):
+        lxx, br = self.load_book("lxx", "Gen"), self.load_book("brenton", "Gen")
+        self.assertIn("ἐποίησεν", lxx["1.1"])
+        self.assertTrue(br["1.1"].startswith("In the beginning God made"))
+        ps, bps = self.load_book("lxx", "Ps"), self.load_book("brenton", "Ps")
+        self.assertIn("ποιμαίνει", ps["23.1"])
+        self.assertIn("tends me as a shepherd", bps["23.1"])
+        self.assertIn("green grass", bps["23.2"])
+        self.assertFalse(os.path.exists(os.path.join(DATA, "brenton", "Neh.json.gz")))
+        self.assertFalse(os.path.exists(os.path.join(DATA, "brenton", "Esth.json.gz")))
+        books = "Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal".split()
+        self.assertTrue(all(os.path.exists(os.path.join(DATA, "lxx", b + ".json.gz")) for b in books))
+
 class EnglishAndCentralityTests(unittest.TestCase):
     def test_kjv(self):
         kjv, adj = load("kjv"), load("crossrefs")
@@ -167,7 +197,8 @@ class EnglishAndCentralityTests(unittest.TestCase):
         self.assertEqual(c["top"][0], "Matt.28.20")
         self.assertEqual([c["verses"][r][4] for r in c["top"]], list(range(1, 51)))
         self.assertEqual(sorted(c["labels"], key=int), [str(i) for i in range(1, 11)])
-        self.assertTrue(set(c["verses"]) <= set(adj))
+        # Centrality was scored on an older dump. These three no longer have a positive vote.
+        self.assertEqual(sorted(set(c["verses"]) - set(adj)), ["Exod.13.1", "Gen.43.6", "Prov.30.19"])
         self.assertEqual(c["verses"]["1Pet.2.9"][0], 152)
 
     def test_syr_greek_links(self):

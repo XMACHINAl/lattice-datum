@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Build undirected cross-ref adjacency from the OpenBible dump.
-Usage: python build_crossrefs.py cross_references.txt data/crossrefs.json.gz [min_votes=2]"""
+
+Each verse maps to a list of [neighbor, votes], highest votes first.
+Links with at least min_votes are kept. The OpenBible default here is 1,
+so a single vote is included and negative votes are dropped.
+Usage: python3 src/build_crossrefs.py cross_references.txt data/crossrefs.json.gz [min_votes=1]"""
 import sys, gzip, json, re
 from collections import defaultdict
 
 src_path, out_path = sys.argv[1], sys.argv[2]
-MIN_VOTES = int(sys.argv[3]) if len(sys.argv) > 3 else 2
+MIN_VOTES = int(sys.argv[3]) if len(sys.argv) > 3 else 1
 REF = re.compile(r'^(\w+)\.(\d+)\.(\d+)$')
 
 def parse(ref):
@@ -47,7 +51,8 @@ def expand(tgt):
     if ca != cb: stats['cross_chapter_ranges'] += 1
     return out
 
-adj = defaultdict(set)
+# undirected pair -> highest vote seen, after ranges are expanded
+best = {}
 for s, t, votes in rows:
     if votes < MIN_VOTES: stats['dropped_low_votes'] += 1; continue
     stats['kept_pairs'] += 1
@@ -59,9 +64,13 @@ for s, t, votes in rows:
     for a in srcs:
         for b in tgts:
             if a == b: stats['self_loops_skipped'] += 1; continue
-            adj[a].add(b); adj[b].add(a)
+            pair = (a, b) if a < b else (b, a)
+            if pair not in best or votes > best[pair]: best[pair] = votes
 
-out = {k: sorted(adj[k]) for k in sorted(adj)}
+adj = defaultdict(list)
+for (a, b), votes in best.items():
+    adj[a].append([b, votes]); adj[b].append([a, votes])
+out = {k: sorted(adj[k], key=lambda x: (-x[1], x[0])) for k in sorted(adj)}
 with gzip.open(out_path, 'wt', encoding='utf-8', compresslevel=9) as f:
     json.dump(out, f, separators=(',', ':'))
 stats['nodes'] = len(out)

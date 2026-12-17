@@ -1,7 +1,8 @@
 # Lattice Datum
 
-Lattice Datum is a private, offline study tool for the Hebrew Bible, the Greek New Testament, the Clementine Latin Vulgate,
-the Syriac Peshitta New Testament and the King James Version. Search all five from one box, hear any verse line read
+Lattice Datum is a private, offline study tool for the Hebrew Bible, the Greek New Testament, the Septuagint,
+Brenton's English Septuagint, the Clementine Latin Vulgate, the Syriac Peshitta New Testament and the King James Version.
+Search from one box, hear any verse line read
 aloud, then explore the cross-references around any verse as an interactive graph, with range-free centrality ranks
 and thematic communities.
 
@@ -70,8 +71,10 @@ A verse reference (`John 3:16`, `1 Cor 13:4`, `Gen.1.1`) jumps straight to that 
 Hebrew/Greek searches to lemma, Strong's, morph code, verse words or Hebrew word/transliteration. **+ word→lemma
 data** loads the optional 7 MB `surface` file, which adds word → lemma rows.
 
-Every result shows the **KJV English** first, then the **Hebrew or Greek**, then the **Latin Vulgate**, then the
-**Syriac** where there is one, plus the verse's centrality rank (`#463`). Click a result to show its cross-references.
+Every result shows the **KJV English** first, then the **Hebrew or Greek**, then for an Old Testament verse the
+**Septuagint** and **Brenton**, then the **Latin Vulgate**, then the **Syriac** where there is one, plus the verse's
+centrality rank (`#463`). Click a result to show its cross-references. The list under the verse shows each OpenBible
+suggestion with its vote count.
 Click or tap a verse line, in any of the five languages, to hear that line. **Stop**, next to Share this verse, ends
 the reading. The page uses the browser's speech voices and picks the closest voice for English, Greek, Latin, Hebrew
 or Syriac. If the device has no voice for that language, it says so and does not read the line in the wrong language.
@@ -90,7 +93,9 @@ voice is installed.
 **Top verses** lists the 50 most central verses (range-free), and **Recent** lists the verses you've opened. Click
 any of them to focus it.
 
-**Read** (header) opens a book, then a chapter, as continuous text. `?read=John.3` opens that chapter. **Single**, **Side by side**, and **Interlinear** change the layout. **Plan** marks chapters read on this device. **Most linked** lists verses by how many cross-references they have. A note under a verse is stored in this browser.
+**Read** (header) opens a book, then a chapter, as continuous text. `?read=John.3` opens that chapter. **Single**, **Side by side**, and **Interlinear** change the layout. Old Testament chapters can show Hebrew, the Septuagint, and Brenton; those files load one book at a time when the page is served over http. **Plan** marks chapters read on this device. **Most linked** ranks verses by the sum of OpenBible votes and also shows how many verses are linked. A note under a verse is stored in this browser.
+
+**Export notes** and **Import notes** move those notes between devices as a JSON file (`{"app":"lattice-datum","notes":{"John.3.16":"…"}}`). Import merges the file into the notes already on this device. There is no account on this static copy: nothing is uploaded.
 
 **Keyboard:** `/` focuses the search box, `Esc` clears it, and `Alt+←` goes back. On a phone those hints are hidden. The search box stays on screen, **Clear** empties it, and the verse text below is shown in full (the page scrolls; the graph follows).
 
@@ -145,7 +150,9 @@ requirements.txt           Python packages for the build scripts
 
 | File | Contents | Keys |
 |---|---|---|
-| `crossrefs` | verse → cross-referenced verses (OpenBible, ≥ 2 votes, ranges expanded) | 31,044 |
+| `crossrefs` | verse → `[neighbor, votes]` (OpenBible, votes ≥ 1, ranges expanded) | 31,043 |
+| `lxx/<Book>` | verse → Swete Septuagint Greek, one book per file, loaded when that book is opened | 39 books |
+| `brenton/<Book>` | verse → Brenton 1851 English, one book per file. No Nehemiah or canonical Esther | 37 books |
 | `kjv` | verse → KJV English text | 31,102 |
 | `vulgate` | verse → Clementine Vulgate Latin, on King James verse numbers | 31,092 |
 | `verse_surface` | verse → Hebrew/Greek words (previews) | 31,102 |
@@ -169,6 +176,8 @@ requirements.txt           Python packages for the build scripts
 | Greek text | unfoldingWord Greek New Testament (UGNT), Door43 | CC BY-SA 4.0 |
 | Syriac text | British and Foreign Bible Society 1905 Peshitta, CrossWire SWORD module `Peshitta` | Public domain |
 | Latin text | Clementine Vulgate, via [brain-fuel/bible](https://github.com/brain-fuel/bible); differing verse numbers follow STEPBible TVTMS | Public domain text; versification map CC BY 4.0 |
+| Septuagint | Henry Barclay Swete, *The Old Testament in Greek* (Cambridge, 1887–1894), the `greek_lxx` field in [brain-fuel/bible](https://github.com/brain-fuel/bible) | Public domain. Where that project records a Masoretic verse, the Psalms in this app are shown on King James numbers |
+| Brenton | Sir Lancelot C. L. Brenton, 1844 (eBible.org `eng-Brenton`, introduction dated 1851), [eng-Brenton_usfm.zip](https://ebible.org/Scriptures/eng-Brenton_usfm.zip) | Public domain. "Published in 1851, and now in the Public Domain" (eBible) |
 | English text | King James Version, `thiagobodruk/bible` `en_kjv.json` | Public domain |
 | Cross-references | OpenBible.info | CC BY |
 
@@ -182,7 +191,7 @@ You don't need to rebuild anything to use the app. To regenerate `data/`, run th
 pip install -r requirements.txt
 
 # 1. cross-references (OpenBible dump: FromVerse<TAB>ToVerse<TAB>Votes)
-python3 src/build_crossrefs.py cross_references.txt data/crossrefs.json.gz 2   # last arg = min votes
+python3 src/build_crossrefs.py cross_references.txt data/crossrefs.json.gz 1   # last arg = min votes
 
 # 2. Hebrew + Greek indexes (downloads morphhb, VerseMap.xml, HebrewStrong.xml and UGNT to the system temp folder)
 python3 src/build_index.py
@@ -196,6 +205,9 @@ python3 src/build_kjv.py [en_kjv.json]
 # 4b. Clementine Vulgate (downloads brain-fuel/bible, or pass an extracted checkout)
 python3 src/build_vulgate.py [path/to/bible-main]
 
+# 4c. Septuagint Greek (Swete) and Brenton English, per book
+python3 src/build_septuagint.py [bible-main.tar.gz] [eng-Brenton_usfm.zip]
+
 # 5. Syriac -> Greek statistical links (needs steps 2 and 3)
 python3 src/build_syr_links.py
 
@@ -208,9 +220,11 @@ python3 src/build_bundles.py
 
 Notes:
 
-* **Cross-references.** Of the 343,609 directed pairs in the OpenBible dump, 334,116 (97.2%) have ≥ 2 votes.
-  Range targets expand to every verse in the span. Links are made undirected and deduped. The result has 31,044 verses
-  and 539,953 edges.
+* **Cross-references.** The OpenBible dump used here has 344,799 data rows. 3,314 rows with a negative vote are dropped,
+  and every vote of 1 or more is kept (341,485 rows). Range targets expand to every verse in the span. Links are made
+  undirected, and the higher vote is kept when both directions exist. Each verse maps to `[neighbor, votes]`, highest
+  votes first. The result has 31,043 verses and 550,539 edges. The suggestion list shows that vote count. **Most linked**
+  ranks by the sum of those votes.
 * **Hebrew/Greek (`build_index.py`).** This is Stephen's script, patched:
   * It fetches per-book morphhb files and UGNT USFM.
   * Strong's numbers come from the lemma.
@@ -264,12 +278,20 @@ decodes to exactly its `.json.gz`.
   doesn't say which Syriac version they come from. The original Peshitta canon lacked them.
 * **Syriac font.** On macOS and Linux, a Syriac font must be installed (see above).
 * **Verses without graph nodes (60).** These have text and can be searched, but OpenBible has no cross-reference for
-  them at ≥ 2 votes: 56 OT verses (mostly speech formulas and genealogy) and Matt.17.21, Mark.11.26, Rom.16.24 and
-  Rev.12.18.
+  them even with one-vote links kept: 56 OT verses (mostly speech formulas and genealogy) and Matt.17.21, Mark.11.26,
+  Rom.16.24 and Rev.12.18.
+* **Septuagint numbering.** Psalms are aligned to King James numbers. In other books the Septuagint and Brenton keep
+  the source's verse divisions, so Exodus 8:1 in Brenton is the line about Aaron's rod, while the King James and the
+  Greek Septuagint line beside it are the command to go to Pharaoh. Nehemiah and canonical Esther have no Brenton file
+  in the eBible edition. The Septuagint and Brenton are fetched per book over http; opening `index.html` from disk
+  does not include those files in the `data/js` bundles.
+* **Notes.** Export and import are a JSON file on the device. This copy has no server account.
 * **Graph nodes without original-language text (2).** 2Cor.13.14 (UGNT puts that text under 13.13) and Neh.7.68
   (absent from the WLC). 3John.1.15 has no KJV text, because the KJV ends 3 John at v.14.
-* **Centrality coverage.** Centrality covers the range-free graph (29,843 verses). The 1,201 graph verses that are
-  reached only through range links have no rank. The graph itself uses the range-expanded links.
+* **Centrality coverage.** Centrality covers the range-free graph (29,843 verses) from the older cross-reference file.
+  Exod.13.1, Gen.43.6 and Prov.30.19 are in that file and have no positive vote in the current OpenBible dump, so they
+  are no longer graph nodes. The 1,201 graph verses that are reached only through range links have no rank. The graph
+  itself uses the range-expanded links.
 * **Transliteration is heuristic.** `hallelujah` doesn't resolve (try `hallel`), and unusual spellings may rank the
   intended word 2nd or 3rd.
 * **Graph size.** The 300-node cap makes depths 2-4 look alike around busy verses.
