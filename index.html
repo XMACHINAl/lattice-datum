@@ -5,13 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Lattice Datum: Hebrew, Greek, Syriac and English search with a cross-reference graph</title>
+<title>Lattice Datum: Hebrew, Greek, Syriac and King James search with a cross-reference graph</title>
+<meta name="description" content="Search the Hebrew Bible, Greek New Testament, Syriac Peshitta and King James Version together, then walk the cross-reference graph around any verse, with centrality ranks and thematic communities.">
+<link rel="canonical" href="https://xmachinal.github.io/lattice-datum/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lattice Datum">
+<meta property="og:title" content="Lattice Datum: Hebrew, Greek, Syriac and King James search with a cross-reference graph">
+<meta property="og:description" content="Search the Hebrew Bible, Greek New Testament, Syriac Peshitta and King James Version together, then walk the cross-reference graph around any verse, with centrality ranks and thematic communities.">
+<meta property="og:url" content="https://xmachinal.github.io/lattice-datum/">
+<meta property="og:image" content="https://xmachinal.github.io/lattice-datum/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lattice Datum: Hebrew, Greek, Syriac and the King James Version, with a cross-reference graph">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lattice Datum: Hebrew, Greek, Syriac and King James search with a cross-reference graph">
+<meta name="twitter:description" content="Search the Hebrew Bible, Greek New Testament, Syriac Peshitta and King James Version together, then walk the cross-reference graph around any verse, with centrality ranks and thematic communities.">
+<meta name="twitter:image" content="https://xmachinal.github.io/lattice-datum/og.png">
+<meta name="twitter:image:alt" content="Lattice Datum: Hebrew, Greek, Syriac and the King James Version, with a cross-reference graph">
+<meta name="theme-color" content="#5c2d82" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#140e1a" media="(prefers-color-scheme: dark)">
 <style>
-  :root { --bg:#f7f6f2; --panel:#fff; --fg:#1f2328; --mut:#6b7280; --line:#e2e0da; --acc:#2563eb; --accbg:#e8effd; --warn:#a16207; --warnbg:#fef9e7; --err:#c53030;
-    --edge:#94a3b8; --nodeStroke:#fff; --text:#1f2328; --tipbg:#111827; --tipfg:#f9fafb; --syr:#1e40af; --orig:#374151; }
+  :root { --bg:#f6f1e8; --panel:#fffaf3; --fg:#2a1540; --mut:#5c4d68; --line:#e3d6c4; --acc:#5c2d82; --onfg:#ffffff; --accbg:#f3e8fb;
+    --gold:#8a5d00; --goldbg:#f8e6b0; --goldfg:#2a1540; --sharebg:#f8e6b0; --sharefg:#2a1540; --sharebd:#8a5d00;
+    --warn:#8a5a00; --warnbg:#fbf3dc; --err:#9f1239; --hi:#8a5d00;
+    --edge:#c4b3d4; --nodeStroke:#fffaf3; --text:#2a1540; --tipbg:#2a1540; --tipfg:#fbf6ee; --syr:#5c2d82; --orig:#3d2c4e; --link:#5c2d82;
+    --hop0:#a67c00; --hop1:#5c2d82; --hop2:#6d3f98; --hop3:#8a5d00; --hop4:#6e5488;
+    --c1:#5c2d82; --c2:#a67c00; --c3:#6d28d9; --c4:#b45309; --c5:#4c1d6b;
+    --c6:#92700a; --c7:#7e22ce; --c8:#9a3412; --c9:#581c87; --c10:#a16207; --cother:#5c5470; --cnone:#6e675e; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#14161a; --panel:#1b1e23; --fg:#e5e7eb; --mut:#9ca3af; --line:#2d3139; --acc:#60a5fa; --accbg:#1e2a3d; --warn:#facc15; --warnbg:#2a2412; --err:#f87171;
-      --edge:#64748b; --nodeStroke:#1b1e23; --text:#e5e7eb; --tipbg:#f3f4f6; --tipfg:#111827; --syr:#93c5fd; --orig:#cbd5e1; }
+    :root { --bg:#140e1a; --panel:#1d1426; --fg:#f7f1e6; --mut:#d4c6b4; --line:#3d314c; --acc:#e6c36a; --onfg:#24180c; --accbg:#342448;
+      --gold:#e6c36a; --goldbg:#3a3014; --goldfg:#f8e7b8; --sharebg:#3a3014; --sharefg:#f8e7b8; --sharebd:#e6c36a;
+      --warn:#f0d48a; --warnbg:#2c2614; --err:#fda4af; --hi:#e6c36a;
+      --edge:#6e5a86; --nodeStroke:#1d1426; --text:#f7f1e6; --tipbg:#f7f1e6; --tipfg:#241530; --syr:#e9d5ff; --orig:#e7d9c8; --link:#e6c36a;
+      --hop0:#e6c36a; --hop1:#e9d5ff; --hop2:#c084fc; --hop3:#f0d09a; --hop4:#9b87b8;
+      --c1:#d4b4fc; --c2:#e6c36a; --c3:#c084fc; --c4:#f0b45a; --c5:#e9d5ff;
+      --c6:#f5d98a; --c7:#b794f4; --c8:#f0a070; --c9:#d8b4fe; --c10:#e7c48a; --cother:#c4b8d4; --cnone:#b7adbe; }
   }
   * { box-sizing:border-box; }
   html, body { height:100%; }
@@ -37,7 +65,9 @@
   .row { display:flex; gap:6px; margin:6px 0; align-items:center; flex-wrap:wrap; }
   button { font:inherit; font-size:13px; padding:4px 10px; border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:6px; cursor:pointer; }
   button:hover { border-color:var(--acc); }
-  button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  button.on { background:var(--acc); color:var(--onfg); border-color:var(--acc); }
+  button:focus-visible, a:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+  a { color:var(--link); }
   button:disabled { opacity:.45; cursor:default; }
   kbd { font:11px ui-monospace, monospace; border:1px solid var(--line); border-bottom-width:2px; border-radius:3px; padding:0 4px; }
   .mut { color:var(--mut); font-size:12px; }
@@ -64,7 +94,13 @@
   #focusLabel { font-size:15px; margin:0; }
   #gmsg { font-size:12px; color:var(--mut); }
   #gmsg.trunc { color:var(--warn); }
+  #versebar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:8px 14px; border-bottom:1px solid var(--line); background:var(--panel); }
+  #shareBtn { background:var(--sharebg); color:var(--sharefg); border-color:var(--sharebd); font-weight:600; padding:6px 12px; }
+  #shareBtn:hover:not(:disabled) { border-color:var(--acc); }
+  .share-status { color:var(--gold); font-weight:600; min-height:1.2em; }
   #preview { padding:8px 14px; border-bottom:1px solid var(--line); background:var(--panel); max-height:13em; overflow:auto; }
+  #preview.hl { background:var(--goldbg); box-shadow:inset 4px 0 0 var(--gold); }
+  footer { padding:6px 16px; border-top:1px solid var(--line); background:var(--panel); color:var(--mut); font-size:12px; }
   #preview .pv { white-space:normal; font-size:15px; margin:2px 0; }
   #preview .pv.en { font-size:15.5px; }
   #preview .meta { font-size:12px; color:var(--mut); margin-top:4px; }
@@ -72,11 +108,11 @@
   #legend span.it { margin-right:12px; white-space:nowrap; cursor:default; display:inline-block; }
   #svg { flex:1; width:100%; min-height:280px; }
   #svg line { stroke:var(--edge); stroke-opacity:.28; stroke-width:1; }
-  #svg line.hi { stroke:var(--err); stroke-opacity:.9; stroke-width:1.8; }
+  #svg line.hi { stroke:var(--hi); stroke-opacity:.95; stroke-width:1.8; }
   #svg.hovering line:not(.hi) { stroke-opacity:.06; }
   #svg circle { stroke:var(--nodeStroke); stroke-width:1; cursor:pointer; }
   #svg circle.focus { stroke:var(--fg); stroke-width:2.5; }
-  #svg circle.hov { stroke:var(--err); stroke-width:2.5; }
+  #svg circle.hov { stroke:var(--hi); stroke-width:2.5; }
   #svg text { font-size:10px; pointer-events:none; fill:var(--text); paint-order:stroke; stroke:var(--bg); stroke-width:3px; }
   #tip { position:fixed; pointer-events:none; background:var(--tipbg); color:var(--tipfg); padding:6px 9px; border-radius:6px; font-size:12px; display:none; max-width:440px; z-index:10; box-shadow:0 4px 14px rgba(0,0,0,.25); }
   #tip .pv { color:inherit; opacity:.92; font-size:13px; margin-top:3px; white-space:normal; }
@@ -144,15 +180,20 @@
       <label class="mut">Size <select id="sizeBy"><option value="xref">by cross-refs</option><option value="cent">by centrality</option><option value="deg">by range-free degree</option></select></label>
       <span id="gmsg"></span>
     </div>
+    <div id="versebar">
+      <button type="button" id="shareBtn" disabled>Share this verse</button>
+      <span id="shareStatus" class="share-status" role="status" aria-live="polite"></span>
+    </div>
     <div id="preview"></div>
     <div id="legend"></div>
     <svg id="svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cross-reference graph"></svg>
   </section>
 </main>
+<footer id="foot" hidden><span id="visitCount"></span></footer>
 <div id="tip"></div>
 <dialog id="about">
   <h2>About &amp; sources</h2>
-  <p>Lattice Datum searches the Hebrew Bible, the Greek New Testament, the Syriac Peshitta New Testament and the King James Version, and draws the cross-references around any verse. Everything runs offline in this page; it makes no network requests.</p>
+  <p>Lattice Datum searches the Hebrew Bible, the Greek New Testament, the Syriac Peshitta New Testament and the King James Version, and draws the cross-references around any verse. The texts and the graph run in this page. An anonymous counter may record a visit, a search, or a graph opening; the page does not wait on that request, and it sends no cookies or personal data.</p>
   <h3>Texts and data</h3>
   <ul>
     <li><b>Hebrew Bible:</b> Westminster Leningrad Codex (public domain) with morphology and lemmas from the <b>Open Scriptures Hebrew Bible</b> (OSHB/morphhb, CC BY 4.0). Hebrew verse numbers are mapped to English numbering with OSHB's VerseMap.</li>
@@ -186,8 +227,8 @@ const FIRST = ['verse_surface', 'kjv', 'syr_text', 'versemap'];   // needed for 
 const LAZY = new Set(['surface']);   // surface.json.gz (word id -> word object) is ~7 MB gz / 57 MB JSON: load only on request
 const RESULT_KEYS = 60, RESULT_REFS = 600, HISTORY_MAX = 30;
 
-const state = { adj: null, maxDeg: 1, idx: {}, norm: {}, focus: null, depth: 1, history: [], recent: [], lang: 'all', mode: 'search',
-  colorBy: 'dist', sizeBy: 'xref', ready: false };
+const state = { adj: null, maxDeg: 1, idx: {}, norm: {}, focus: null, viewRef: null, depth: 1, history: [], recent: [], lang: 'all', mode: 'search',
+  colorBy: 'dist', sizeBy: 'xref', ready: false, pendingRef: 'John.3.16', openedFromShare: false };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -274,6 +315,7 @@ function updateStatus() {
 function showNotice(html) { $('notice').style.display = 'block'; $('notice').innerHTML = html; }
 
 async function init() {
+  hitStat(STAT_KEYS.visit, showVisits);
   buildDepthButtons();
   readHash();
   const t0 = performance.now();
@@ -285,7 +327,12 @@ async function init() {
     showNotice(`Could not load the cross-reference data (<code>data/crossrefs.json.gz</code> or <code>data/js/crossrefs.js</code>). Keep the <code>data/</code> folder next to <code>index.html</code>; if it is missing, rebuild it with the scripts in <code>src/</code> (see README).`);
   }
   updateStatus();
-  if (state.adj) focusVerse(state.adj[state.pendingRef] ? state.pendingRef : 'John.3.16', false);
+  if (state.adj) {
+    const want = state.pendingRef;
+    const known = !!(state.adj[want] || enText(want) || (state.idx.verse_surface || {})[want] || syrText(want));
+    if (!known) state.openedFromShare = false;
+    focusVerse(known ? want : 'John.3.16', false);
+  }
   state.firstMs = Math.round(performance.now() - t0);
   // 2) everything else in the background; search re-runs as indexes arrive
   const rest = Object.keys(FILES).filter(k => !FIRST.includes(k) && !LAZY.has(k));
@@ -492,7 +539,8 @@ function runSearch() {
   syncHash();
   const raw = $('q').value, q = strip(raw);
   $('keys').innerHTML = ''; $('refs').innerHTML = ''; $('refsHead').textContent = '';
-  if (!q) { $('refsHead').innerHTML = searchHelp(); return; }
+  if (!q) { clearTimeout(searchCountTimer); lastCountedSearch = ''; $('refsHead').innerHTML = searchHelp(); return; }
+  noteSearch(q);
   const ref = parseRef(raw);
   if (ref && state.adj) {
     if (state.adj[ref] || enText(ref)) {
@@ -772,9 +820,11 @@ function layout(g, W, H) {
 }
 
 // ---------- graph rendering ----------
-const COLORS = ['#e53e3e', '#dd6b20', '#3182ce', '#38a169', '#805ad5'];
-const COMM_COLORS = ['#2563eb', '#dc2626', '#d97706', '#16a34a', '#9333ea', '#0891b2', '#db2777', '#65a30d', '#7c3aed', '#ea580c'];
-const commColor = id => id && id <= 10 ? COMM_COLORS[id - 1] : '#9ca3af';
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#5c2d82';
+}
+const hopColor = d => cssVar('--hop' + Math.max(0, Math.min(4, d | 0)));
+const commColor = id => (id && id <= 10) ? cssVar('--c' + id) : cssVar('--cother');
 const swatch = id => `<span class="swatch" style="background:${commColor(id)}"></span>`;
 const SVGNS = 'http://www.w3.org/2000/svg';
 function el(tag, attrs) { const e = document.createElementNS(SVGNS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); return e; }
@@ -790,8 +840,9 @@ function radius(v) {
   return 3 + 11 * Math.sqrt((state.adj[v] || []).length / state.maxDeg);
 }
 function nodeColor(v, d) {
-  if (state.colorBy === 'comm') { const c = cent(v); return c ? commColor(c.comm) : '#d1d5db'; }
-  return COLORS[d] || '#999';
+  if (v === state.focus) return hopColor(0);
+  if (state.colorBy === 'comm') { const c = cent(v); return c ? commColor(c.comm) : cssVar('--cnone'); }
+  return hopColor(d);
 }
 function buildDepthButtons() {
   for (let d = 1; d <= 4; d++) {
@@ -804,18 +855,49 @@ function markDepth() { document.querySelectorAll('#depthBtns button').forEach(b 
 $('colorBy').onchange = e => { state.colorBy = e.target.value; if (state.focus) render(); };
 $('sizeBy').onchange = e => { state.sizeBy = e.target.value; if (state.focus) render(); };
 
+function paintPreview(ref) {
+  const pv = $('preview');
+  pv.innerHTML = '';
+  pv.classList.add('hl');
+  appendLines(pv, ref, 0);
+  const meta = document.createElement('div'); meta.className = 'meta'; meta.id = 'centMeta'; meta.innerHTML = centLine(ref); pv.appendChild(meta);
+}
+function setShareTarget(ref) {
+  state.viewRef = ref;
+  const btn = $('shareBtn');
+  btn.disabled = !ref;
+  if (ref) btn.setAttribute('aria-label', 'Share this verse, ' + ref);
+}
+function revealSharedVerse() {
+  state.openedFromShare = false;
+  const el = $('versebar');
+  requestAnimationFrame(() => { try { el.scrollIntoView({ block: 'start' }); } catch (e) { /* already in view */ } });
+}
 function focusVerse(ref, push = true) {
-  if (!state.adj) return;
+  if (!state.adj || !ref) return;
+  const prev = state.focus || state.viewRef;
+  const changed = prev !== ref;
+  if (push && changed && prev) { state.history.push(prev); if (state.history.length > 200) state.history.shift(); }
+  setShareTarget(ref);
+  $('back').disabled = !state.history.length;
+  const shareLanding = state.openedFromShare && ref === state.pendingRef;
   if (!state.adj[ref]) {
+    state.focus = null;
     $('gmsg').className = ''; $('gmsg').textContent = `${ref} has no cross-references in this dataset.`;
-    if (enText(ref) || preview(ref)) { $('preview').innerHTML = ''; const h = document.createElement('div'); appendLines(h, ref, 0); $('preview').append(h); }
+    $('svg').innerHTML = ''; $('legend').style.display = 'none';
+    if (enText(ref) || preview(ref) || syrText(ref)) paintPreview(ref);
+    else { $('preview').innerHTML = ''; $('preview').classList.remove('hl'); }
+    $('focusLabel').textContent = ref + hebNote(ref);
+    syncHash();
+    if (shareLanding) revealSharedVerse();
     return;
   }
-  if (push && state.focus && state.focus !== ref) { state.history.push(state.focus); if (state.history.length > 200) state.history.shift(); }
-  state.focus = ref; $('back').disabled = !state.history.length;
+  state.focus = ref;
   state.recent = [ref, ...state.recent.filter(r => r !== ref)].slice(0, HISTORY_MAX);
   if (state.mode === 'recent') renderRecent();
   render();
+  if (changed) hitStat(STAT_KEYS.graph);
+  if (shareLanding) revealSharedVerse();
 }
 function goBack() { const r = state.history.pop(); if (r) focusVerse(r, false); $('back').disabled = !state.history.length; }
 $('back').onclick = goBack;
@@ -826,9 +908,9 @@ function renderLegend() {
     const c = state.idx.centrality;
     if (!c) { lg.style.display = 'block'; lg.textContent = 'Loading centrality data…'; return; }
     lg.innerHTML = Array.from({ length: 10 }, (_, i) => `<span class="it" title="${esc(commLabel(i + 1))}">${swatch(i + 1)}C${i + 1} ${esc(commLabel(i + 1, true))}</span>`).join('')
-      + `<span class="it">${swatch(99)}other communities</span><span class="it"><span class="swatch" style="background:#d1d5db"></span>not in centrality data</span>`;
+      + `<span class="it">${swatch(99)}other communities</span><span class="it"><span class="swatch" style="background:var(--cnone)"></span>not in centrality data</span>`;
   } else {
-    lg.innerHTML = ['focus', '1 hop', '2 hops', '3 hops', '4 hops'].slice(0, state.depth + 1).map((t, i) => `<span class="it"><span class="swatch" style="background:${COLORS[i]}"></span>${t}</span>`).join('')
+    lg.innerHTML = ['focus', '1 hop', '2 hops', '3 hops', '4 hops'].slice(0, state.depth + 1).map((t, i) => `<span class="it"><span class="swatch" style="background:${hopColor(i)}"></span>${t}</span>`).join('')
       + `<span class="it">size: ${$('sizeBy').selectedOptions[0].textContent}</span>`;
   }
   lg.style.display = 'block';
@@ -892,9 +974,8 @@ function render() {
   };
   gN.onclick = e => { const v = e.target.dataset && e.target.dataset.v; if (v) { tip.style.display = 'none'; focusVerse(v); } };
   $('focusLabel').textContent = `${state.focus}${hebNote(state.focus)} · ${state.adj[state.focus].length} cross-refs`;
-  const pv = $('preview'); pv.innerHTML = '';
-  appendLines(pv, state.focus, 0);
-  const meta = document.createElement('div'); meta.className = 'meta'; meta.id = 'centMeta'; meta.innerHTML = centLine(state.focus); pv.appendChild(meta);
+  setShareTarget(state.focus);
+  paintPreview(state.focus);
   renderLegend();
   const ms = Math.round(performance.now() - t0);
   const msg = $('gmsg');
@@ -910,28 +991,138 @@ function render() {
 }
 let resizeTimer;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => state.focus && render(), 250); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (state.focus) render(); });
 
-// ---------- URL hash: #ref=John.3.16&depth=2&tab=en&q=beginning ----------
+// ---------- URL: ?verse=John.3.16#ref=John.3.16  (also #John.3.16 and #ref=John.3.16) ----------
+function canonicalRef(raw) {
+  if (!raw) return null;
+  let s = String(raw).trim();
+  try { s = decodeURIComponent(s.replace(/\+/g, ' ')); } catch (e) { /* already decoded */ }
+  return parseRef(s.replace(/_/g, ' '));
+}
+function explicitRef() {
+  const q = new URLSearchParams(location.search);
+  const fromQ = canonicalRef(q.get('verse')) || canonicalRef(q.get('ref'));
+  if (fromQ) return fromQ;
+  const hash = location.hash.replace(/^#/, '');
+  if (!hash) return null;
+  const p = new URLSearchParams(hash);
+  const fromP = canonicalRef(p.get('ref')) || canonicalRef(p.get('verse'));
+  if (fromP) return fromP;
+  if (!hash.includes('=')) return canonicalRef(hash);
+  return null;
+}
 function readHash() {
-  const p = new URLSearchParams(location.hash.slice(1));
-  state.pendingRef = p.get('ref') || 'John.3.16';
+  const ref = explicitRef();
+  state.pendingRef = ref || 'John.3.16';
+  state.openedFromShare = !!ref;
+  const p = new URLSearchParams(location.hash.replace(/^#/, ''));
   state.depth = Math.min(4, Math.max(1, +p.get('depth') || 1)); markDepth();
   setLang(p.get('tab') || 'all');
   if (p.get('q') !== null) $('q').value = p.get('q');
 }
 function syncHash() {
-  const p = new URLSearchParams();
-  if (state.focus) p.set('ref', state.focus);
-  p.set('depth', state.depth); if (state.lang !== 'all') p.set('tab', state.lang);
-  if ($('q').value.trim()) p.set('q', $('q').value.trim());
-  const h = '#' + p.toString();
-  if (location.hash !== h) history.replaceState(null, '', h);
+  try {
+    const p = new URLSearchParams();
+    const ref = state.focus || state.viewRef;
+    if (ref) p.set('ref', ref);
+    p.set('depth', state.depth); if (state.lang !== 'all') p.set('tab', state.lang);
+    if ($('q').value.trim()) p.set('q', $('q').value.trim());
+    const h = '#' + p.toString();
+    const sp = new URLSearchParams(location.search);
+    const hadVerse = sp.has('verse') || sp.has('ref');
+    sp.delete('verse'); sp.delete('ref');
+    const search = sp.toString();
+    const next = location.pathname + (search ? '?' + search : '') + h;
+    const cur = location.pathname + location.search + location.hash;
+    if (hadVerse || cur !== next) history.replaceState(null, '', next);
+  } catch (e) { /* file:// can refuse replaceState; the verse is already on screen */ }
 }
-window.addEventListener('hashchange', () => {   // a hand-edited or pasted link
-  const p = new URLSearchParams(location.hash.slice(1));
-  readHash(); runSearch();
-  if (state.adj && state.adj[p.get('ref')] && p.get('ref') !== state.focus) focusVerse(p.get('ref')); else if (state.focus) render();
-});
+function onLocation() {
+  const prev = state.focus || state.viewRef;
+  const ref = explicitRef();
+  readHash();
+  runSearch();
+  if (!state.adj) return;
+  if (ref && ref !== prev) focusVerse(ref, false);
+  else { state.openedFromShare = false; if (state.focus) render(); }
+}
+window.addEventListener('hashchange', onLocation);
+
+// ---------- share this verse ----------
+function shareUrl(ref) {
+  const u = new URL(location.href);
+  u.searchParams.delete('verse'); u.searchParams.delete('ref');
+  u.searchParams.set('verse', ref);
+  u.hash = 'ref=' + ref;
+  return u.toString();
+}
+let shareNoteTimer;
+function showShareStatus(msg) {
+  const el = $('shareStatus');
+  el.textContent = msg;
+  clearTimeout(shareNoteTimer);
+  if (msg) shareNoteTimer = setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 2500);
+}
+function copyText(text) {
+  const legacy = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (e) { return false; }
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).then(() => true, () => legacy());
+  }
+  return Promise.resolve(legacy());
+}
+function shareVerse() {
+  const ref = state.viewRef || state.focus;
+  if (!ref) return;
+  const url = shareUrl(ref);
+  const en = enText(ref);
+  const payload = { title: 'Lattice Datum — ' + ref, text: en ? (ref + ' — ' + en) : ref, url };
+  const copied = () => copyText(url).then(ok => showShareStatus(ok ? 'Link copied' : 'Could not copy the link'));
+  if (typeof navigator.share === 'function') {
+    navigator.share(payload).then(() => {}, err => { if (!err || err.name !== 'AbortError') copied(); });
+    return;
+  }
+  copied();
+}
+$('shareBtn').onclick = shareVerse;
+
+// ---------- anonymous usage counts (Abacus). Never awaited; a miss changes nothing. ----------
+const STAT_NS = 'xmachinal.github.io';
+const STAT_KEYS = { visit: 'lattice-datum-visits', search: 'lattice-datum-searches', graph: 'lattice-datum-graph-opens' };
+let lastCountedSearch = '', searchCountTimer;
+function noteSearch(q) {
+  clearTimeout(searchCountTimer);
+  searchCountTimer = setTimeout(() => {
+    if (!q || q === lastCountedSearch) return;
+    lastCountedSearch = q;
+    hitStat(STAT_KEYS.search);
+  }, 700);
+}
+function showVisits(n) {
+  if (typeof n !== 'number') return;
+  $('visitCount').textContent = 'Visits: ' + n.toLocaleString();
+  $('foot').hidden = false;
+}
+function hitStat(key, onValue) {
+  if (location.protocol === 'file:') return;   // disk opens stay offline; the served site still counts
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 1200);
+    fetch(`https://abacus.jasoncameron.dev/hit/${STAT_NS}/${key}?n=${Date.now()}`, {
+      method: 'GET', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true, signal: ctrl.signal,
+    }).then(r => r.ok ? r.json() : null).then(data => {
+      if (onValue && data && typeof data.value === 'number') onValue(data.value);
+    }).catch(() => {}).finally(() => clearTimeout(timer));
+  } catch (e) { /* the counter is optional */ }
+}
 
 // ---------- keyboard, dialogs, font check ----------
 document.addEventListener('keydown', e => {

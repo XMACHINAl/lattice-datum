@@ -12,15 +12,18 @@ It also runs offline by downloading the repo and double-clicking `index.html`.
 
 ## Open it
 
-**Double-click `index.html`.** That's it: no server, no install, no internet connection. Keep the `data/` folder
-next to `index.html`.
+**Double-click `index.html`.** That's it: no server and no install. Keep the `data/` folder next to `index.html`.
+The study tools work with no internet connection. The only optional request is the anonymous usage counter below,
+and opening the file from disk does not send it.
 
 * Opened from disk (`file://`), the page loads its data from the script bundles in `data/js/`, because browsers
   block `fetch()` on local files.
 * Served over http(s) (for example `python3 -m http.server 8000` in this folder), it fetches the `data/*.json.gz`
   files instead and falls back to the bundles if a fetch fails.
 
-The page makes no network requests at runtime and loads nothing from a CDN.
+The texts, indexes and graph load from this folder, and nothing is loaded from a CDN. Served over http(s), the page
+also sends anonymous usage counts (see [Usage stats](#usage-stats)). That request is not awaited: if it has not
+finished in about a second, the page drops it and carries on.
 
 ### Browser support
 
@@ -82,12 +85,34 @@ any of them to focus it.
 
 **Keyboard:** `/` focuses the search box, `Esc` clears it, and `Alt+←` goes back.
 
+**Share this verse.** The control above the verse text copies a link to that verse, or opens the system share sheet
+when the browser offers one. A copied link looks like
+`https://xmachinal.github.io/lattice-datum/?verse=John.3.16#ref=John.3.16`. Opening it loads that verse and
+highlights it, including the first load. `#John.3.16` and `#ref=John.3.16` open the same verse. The confirmation
+"Link copied" shows when the link was copied instead of shared.
+
 **Links:** the address bar keeps the verse, depth, tab and search (`index.html#ref=John.3.16&depth=2&tab=en&q=love`),
 so you can bookmark a view.
 
 **Theme:** light or dark, following your system setting.
 
 **About & sources** (top right) has the full attribution.
+
+## Usage stats
+
+Page visits, searches, and cross-reference graph opens are counted on [Abacus](https://abacus.jasoncameron.dev/), a
+free public counter. There is no account, no API key, and no cookie. The request sends no personal data and no
+referrer. The app has no read-aloud control, so nothing is counted for voice.
+
+A weekly report can read each count with a plain HTTP GET. The body is JSON, `{"value": 123}`, and a GET does not
+increment the counter. Do not reuse a cached response; add any query string (it is ignored) if a client would
+otherwise keep an old body.
+
+- Visits: <https://abacus.jasoncameron.dev/get/xmachinal.github.io/lattice-datum-visits>
+- Searches: <https://abacus.jasoncameron.dev/get/xmachinal.github.io/lattice-datum-searches>
+- Cross-reference graph opens: <https://abacus.jasoncameron.dev/get/xmachinal.github.io/lattice-datum-graph-opens>
+
+When a count has been read, the page shows the visit total in the footer.
 
 ## Folder layout
 
