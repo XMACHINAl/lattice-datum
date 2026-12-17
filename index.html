@@ -132,7 +132,28 @@
   .toprow .rk { color:var(--mut); font-variant-numeric:tabular-nums; text-align:right; }
   .toprow > span:last-child { min-width:0; }
   .err { color:var(--err); }
-  @media (max-width:800px) { main { grid-template-columns:1fr; grid-template-rows:auto 70vh; } #side { max-height:55vh; } }
+  .qrow { display:flex; gap:6px; align-items:center; }
+  .qrow #q { flex:1; min-width:0; width:auto; }
+  #clearQ { display:none; }
+  .kbd-hint { white-space:nowrap; }
+  /* Narrow screens scroll the page. A 70vh grid row inside a 100% height shell collapses the search column and shrinks the verse. */
+  @media (max-width:800px), (pointer: coarse) {
+    .kbd-hint { display:none; }
+    #clearQ { display:inline-block; min-height:44px; padding:8px 12px; }
+    #q { font-size:16px; min-height:44px; }
+  }
+  @media (max-width:800px) {
+    html, body { height:auto; min-height:100%; }
+    body { display:block; }
+    main { display:block; height:auto; min-height:0; }
+    #side { display:contents; }
+    #sideTop { position:sticky; top:0; z-index:4; background:var(--panel); border-bottom:1px solid var(--line); }
+    #sideBody { overflow:visible; max-height:none; }
+    #graphwrap { display:flex; flex-direction:column; }
+    #graphbar, #versebar, #legend, #preview { flex:none; }
+    #preview { max-height:none; overflow:visible; }
+    #svg { flex:none; height:68vh; min-height:320px; }
+  }
 </style>
 </head>
 <body>
@@ -140,7 +161,7 @@
   <h1>Lattice Datum</h1>
   <span id="status">Loading…</span>
   <span class="sp"></span>
-  <span class="mut"><kbd>/</kbd> search · <kbd>Esc</kbd> clear</span>
+  <span class="kbd-hint mut"><kbd>/</kbd> search · <kbd>Esc</kbd> clear</span>
   <button id="aboutBtn">About &amp; sources</button>
 </header>
 <div id="notice" class="banner"></div>
@@ -155,7 +176,10 @@
         <div class="tabs" id="langTabs" title="Search one language, or all">
           <button data-lang="all" class="on">All</button><button data-lang="heb">Hebrew</button><button data-lang="grc">Greek</button><button data-lang="lat">Latin</button><button data-lang="syr">Syriac</button><button data-lang="en">English</button>
         </div>
-        <input type="text" id="q" list="ac" placeholder="beginning · verbum · dabar · שָׁלוֹם · λόγος · ܐܒܘܢ · H7225 · John 3:16" autocomplete="off" spellcheck="false" aria-label="Search">
+        <div class="qrow">
+          <input type="text" id="q" list="ac" placeholder="beginning · verbum · dabar · שָׁלוֹם · λόγος · ܐܒܘܢ · H7225 · John 3:16" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search">
+          <button type="button" id="clearQ">Clear</button>
+        </div>
         <datalist id="ac"></datalist>
         <div class="row">
           <select id="which" title="Which original-language index to search (All / Hebrew / Greek tabs)">
@@ -896,6 +920,14 @@ function setLang(lang) {
 }
 document.querySelectorAll('#langTabs button').forEach(b => b.onclick = () => { setLang(b.dataset.lang); runSearch(); $('q').focus(); });
 let searchTimer;
+function clearSearch() {
+  $('q').value = '';
+  updateSuggestions();
+  clearTimeout(searchTimer);
+  runSearch();
+  $('q').focus();
+}
+$('clearQ').onclick = clearSearch;
 $('q').addEventListener('input', () => { updateSuggestions(); clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 160); });
 $('which').addEventListener('change', runSearch);
 
@@ -1045,9 +1077,11 @@ function setShareTarget(ref) {
   btn.disabled = !ref;
   if (ref) btn.setAttribute('aria-label', 'Share this verse, ' + ref);
 }
-function revealSharedVerse() {
-  state.openedFromShare = false;
+function scrollVerseIntoView() {
+  if (!window.matchMedia('(max-width: 800px)').matches) return;
   const el = $('versebar');
+  const top = ($('sideTop') && $('sideTop').offsetHeight) || 0;
+  el.style.scrollMarginTop = (top + 8) + 'px';
   requestAnimationFrame(() => { try { el.scrollIntoView({ block: 'start' }); } catch (e) { /* already in view */ } });
 }
 function focusVerse(ref, push = true) {
@@ -1066,7 +1100,8 @@ function focusVerse(ref, push = true) {
     else { $('preview').innerHTML = ''; $('preview').classList.remove('hl'); }
     $('focusLabel').textContent = ref + hebNote(ref);
     syncHash();
-    if (shareLanding) revealSharedVerse();
+    if (shareLanding || (push && changed)) scrollVerseIntoView();
+    if (shareLanding) state.openedFromShare = false;
     return;
   }
   state.focus = ref;
@@ -1074,7 +1109,8 @@ function focusVerse(ref, push = true) {
   if (state.mode === 'recent') renderRecent();
   render();
   if (changed) hitStat(STAT_KEYS.graph);
-  if (shareLanding) revealSharedVerse();
+  if (shareLanding || (push && changed)) scrollVerseIntoView();
+  if (shareLanding) state.openedFromShare = false;
 }
 function goBack() { const r = state.history.pop(); if (r) focusVerse(r, false); $('back').disabled = !state.history.length; }
 $('back').onclick = goBack;

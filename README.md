@@ -90,7 +90,7 @@ voice is installed.
 **Top verses** lists the 50 most central verses (range-free), and **Recent** lists the verses you've opened. Click
 any of them to focus it.
 
-**Keyboard:** `/` focuses the search box, `Esc` clears it, and `Alt+←` goes back.
+**Keyboard:** `/` focuses the search box, `Esc` clears it, and `Alt+←` goes back. On a phone those hints are hidden. The search box stays on screen, **Clear** empties it, and the verse text below is shown in full (the page scrolls; the graph follows).
 
 **Share this verse.** The control above the verse text copies a link to that verse, or opens the system share sheet
 when the browser offers one. A copied link looks like
