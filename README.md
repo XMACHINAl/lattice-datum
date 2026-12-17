@@ -1,8 +1,9 @@
 # Lattice Datum
 
-Lattice Datum is a private, offline study tool for the Hebrew Bible, the Greek New Testament, the Syriac Peshitta New Testament and
-the King James Version. Search all four from one box, then explore the cross-references around any verse as an
-interactive graph, with range-free centrality ranks and thematic communities.
+Lattice Datum is a private, offline study tool for the Hebrew Bible, the Greek New Testament, the Clementine Latin Vulgate,
+the Syriac Peshitta New Testament and the King James Version. Search all five from one box, hear any verse line read
+aloud, then explore the cross-references around any verse as an interactive graph, with range-free centrality ranks
+and thematic communities.
 
 ## Live site
 
@@ -58,9 +59,10 @@ Font stacks used (the first installed font wins):
 
 | Tab | What you can type |
 |---|---|
-| All | Anything below. English matches come first unless the word is a close Hebrew/Greek transliteration (`shalom`). |
+| All | Anything below. English matches come first unless the word is a close Hebrew/Greek transliteration (`shalom`). Latin matches are listed with them. |
 | Hebrew | Hebrew letters with or without points (`דבר`, `בְּרֵאשִׁית`), a transliteration (`dabar`, `shalom`, `chesed`), `H7225`, morphhb lemmas, morph codes (`HNcmsa`) |
 | Greek | Greek with or without accents (`λογος`), a transliteration (`logos`, `agape`), `G26`, lemmas, morph codes |
+| Latin | Clementine Vulgate words (`verbum`, `principium`, `lux`). `æ` and `œ` match `ae` and `oe`. Several words find verses with all of them. |
 | Syriac | Syriac letters (`ܐܒܘܢ`). Results show **likely Greek** equivalents, e.g. `ܡܫܝܚܐ` → `G5547 χριστός (0.77)`. These are statistical hints (see below). |
 | English | KJV words (`beginning`). Several words find verses with all of them; the exact phrase (“living water”) is listed first. |
 
@@ -68,8 +70,13 @@ A verse reference (`John 3:16`, `1 Cor 13:4`, `Gen.1.1`) jumps straight to that 
 Hebrew/Greek searches to lemma, Strong's, morph code, verse words or Hebrew word/transliteration. **+ word→lemma
 data** loads the optional 7 MB `surface` file, which adds word → lemma rows.
 
-Every result shows the **KJV English** first, then the **Hebrew or Greek**, then the **Syriac** where there is one,
-plus the verse's centrality rank (`#463`). Click a result to show its cross-references.
+Every result shows the **KJV English** first, then the **Hebrew or Greek**, then the **Latin Vulgate**, then the
+**Syriac** where there is one, plus the verse's centrality rank (`#463`). Click a result to show its cross-references.
+Click or tap a verse line, in any of the five languages, to hear that line. **Stop**, next to Share this verse, ends
+the reading. The page uses the browser's speech voices and picks the closest voice for English, Greek, Latin, Hebrew
+or Syriac. If the device has no voice for that language, it says so and does not read the line in the wrong language.
+A Latin line may use a nearby Romance voice (Italian, Spanish, Portuguese, Romanian, French or Catalan) when no Latin
+voice is installed.
 
 **Graph** (right panel):
 
@@ -100,9 +107,9 @@ so you can bookmark a view.
 
 ## Usage stats
 
-Page visits, searches, and cross-reference graph opens are counted on [Abacus](https://abacus.jasoncameron.dev/), a
+Page visits, searches, cross-reference graph opens, and read-aloud taps are counted on [Abacus](https://abacus.jasoncameron.dev/), a
 free public counter. There is no account, no API key, and no cookie. The request sends no personal data and no
-referrer. The app has no read-aloud control, so nothing is counted for voice.
+referrer.
 
 A weekly report can read each count with a plain HTTP GET. The body is JSON, `{"value": 123}`, and a GET does not
 increment the counter. Do not reuse a cached response; add any query string (it is ignored) if a client would
@@ -111,6 +118,7 @@ otherwise keep an old body.
 - Visits: <https://abacus.jasoncameron.dev/get/xmachinal.github.io/lattice-datum-visits>
 - Searches: <https://abacus.jasoncameron.dev/get/xmachinal.github.io/lattice-datum-searches>
 - Cross-reference graph opens: <https://abacus.jasoncameron.dev/get/xmachinal.github.io/lattice-datum-graph-opens>
+- Read-aloud taps: <https://abacus.jasoncameron.dev/get/xmachinal.github.io/lattice-datum-voice-taps>
 
 When a count has been read, the page shows the visit total in the footer.
 
@@ -134,6 +142,7 @@ requirements.txt           Python packages for the build scripts
 |---|---|---|
 | `crossrefs` | verse → cross-referenced verses (OpenBible, ≥ 2 votes, ranges expanded) | 31,044 |
 | `kjv` | verse → KJV English text | 31,102 |
+| `vulgate` | verse → Clementine Vulgate Latin, on King James verse numbers | 31,092 |
 | `verse_surface` | verse → Hebrew/Greek words (previews) | 31,102 |
 | `lemma_index`, `strongs_index`, `morph_index` | lemma / Strong's / morph code → verses | 26,573 / 13,960 / 4,554 |
 | `prefix_trie` | lemma prefix → lemmas (suggestions) | 55,561 |
@@ -154,6 +163,7 @@ requirements.txt           Python packages for the build scripts
 | Hebrew lexicon | Open Scriptures HebrewLexicon (`HebrewStrong.xml`) | CC BY 4.0 |
 | Greek text | unfoldingWord Greek New Testament (UGNT), Door43 | CC BY-SA 4.0 |
 | Syriac text | British and Foreign Bible Society 1905 Peshitta, CrossWire SWORD module `Peshitta` | Public domain |
+| Latin text | Clementine Vulgate, via [brain-fuel/bible](https://github.com/brain-fuel/bible); differing verse numbers follow STEPBible TVTMS | Public domain text; versification map CC BY 4.0 |
 | English text | King James Version, `thiagobodruk/bible` `en_kjv.json` | Public domain |
 | Cross-references | OpenBible.info | CC BY |
 
@@ -177,6 +187,9 @@ python3 src/build_peshitta.py
 
 # 4. KJV English (downloads en_kjv.json, or pass a local copy)
 python3 src/build_kjv.py [en_kjv.json]
+
+# 4b. Clementine Vulgate (downloads brain-fuel/bible, or pass an extracted checkout)
+python3 src/build_vulgate.py [path/to/bible-main]
 
 # 5. Syriac -> Greek statistical links (needs steps 2 and 3)
 python3 src/build_syr_links.py
@@ -209,6 +222,11 @@ Notes:
   verse co-occurrence with each Greek Strong's number, `2·|both| / (|form| + |Strong's|)`, and keeps the top 3 with
   a score ≥ 0.5. This is co-occurrence, not word alignment: frequent words (`ܐܒܘܢ` "our Father") often get no link,
   and some links are near-synonyms.
+* **Latin (`build_vulgate.py`).** It reads `latin_vulgate` from the brain-fuel/bible chapter files (Old Testament and
+  New Testament only; the deuterocanon is not part of this app). The files already use King James verse numbers.
+  Where the Clementine numbering differs, that alignment follows STEPBible TVTMS (CC BY 4.0). Ten King James verses
+  have no verse of their own: 1Chr.11.47, 1Chr.20.8, Ezek.2.10, Isa.45.25, Job.42.17, Judg.21.25, Lev.26.46,
+  Num.11.35, Ps.16.11 and Ps.44.22. The build also writes `data/js/vulgate.js`.
 * **Centrality (`build_centrality.py`).** The input CSV comes from the analysis described in
   [docs/centrality_report_range_free.md](docs/centrality_report_range_free.md). It covers the OpenBible graph with
   range rows dropped (29,843 verses), with igraph betweenness and harmonic closeness, and networkx
@@ -253,3 +271,6 @@ decodes to exactly its `.json.gz`.
 * **Morphhb lemma keys.** Hebrew `lemma_index` keys are morphhb ids (`b/7225`). Use Hebrew script or transliteration
   to search words.
 * **KJV text.** The KJV is the 1769-style text from the source edition; italics and marginal notes are not marked.
+* **Latin gaps (10).** The Clementine Vulgate has no separate verse for 1Chr.11.47, 1Chr.20.8, Ezek.2.10, Isa.45.25,
+  Job.42.17, Judg.21.25, Lev.26.46, Num.11.35, Ps.16.11 and Ps.44.22. The verse view says so. Read-aloud uses whatever
+  speech voices the device has; Syriac and Hebrew voices are uncommon.

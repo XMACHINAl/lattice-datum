@@ -136,6 +136,20 @@ class SyriacTests(unittest.TestCase):
         self.assertEqual(len(books), 27)
         self.assertTrue(books <= NT)
 
+class VulgateTests(unittest.TestCase):
+    def test_clementine_on_kjv_numbers(self):
+        vul, kjv = load("vulgate"), load("kjv")
+        self.assertEqual(len(vul), 31092)
+        self.assertIn("In principio creavit", vul["Gen.1.1"])
+        self.assertIn("dilexit", vul["John.3.16"])
+        self.assertIn("Dominus regit me", vul["Ps.23.1"])
+        self.assertIn("Verbum", vul["John.1.1"])
+        self.assertIn("orationem", vul["Matt.17.21"])
+        missing = sorted(set(kjv) - set(vul))
+        self.assertEqual(missing, [
+            "1Chr.11.47", "1Chr.20.8", "Ezek.2.10", "Isa.45.25", "Job.42.17",
+            "Judg.21.25", "Lev.26.46", "Num.11.35", "Ps.16.11", "Ps.44.22"])
+
 class EnglishAndCentralityTests(unittest.TestCase):
     def test_kjv(self):
         kjv, adj = load("kjv"), load("crossrefs")

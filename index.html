@@ -5,30 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Lattice Datum: Hebrew, Greek, Syriac and King James search with a cross-reference graph</title>
-<meta name="description" content="Search the Hebrew Bible, Greek New Testament, Syriac Peshitta and King James Version together, then walk the cross-reference graph around any verse, with centrality ranks and thematic communities.">
+<title>Lattice Datum: English, Greek, Latin, Hebrew and Syriac with voice and a cross-reference graph</title>
+<meta name="description" content="Read and search scripture in English, Greek, Latin, Hebrew and Syriac, hear any verse read aloud with voice mode, and walk the cross-reference graph around it.">
 <link rel="canonical" href="https://xmachinal.github.io/lattice-datum/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lattice Datum">
-<meta property="og:title" content="Lattice Datum: Hebrew, Greek, Syriac and King James search with a cross-reference graph">
-<meta property="og:description" content="Search the Hebrew Bible, Greek New Testament, Syriac Peshitta and King James Version together, then walk the cross-reference graph around any verse, with centrality ranks and thematic communities.">
+<meta property="og:title" content="Lattice Datum: English, Greek, Latin, Hebrew and Syriac with voice and a cross-reference graph">
+<meta property="og:description" content="Read and search scripture in English, Greek, Latin, Hebrew and Syriac, hear any verse read aloud with voice mode, and walk the cross-reference graph around it.">
 <meta property="og:url" content="https://xmachinal.github.io/lattice-datum/">
 <meta property="og:image" content="https://xmachinal.github.io/lattice-datum/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Lattice Datum: Hebrew, Greek, Syriac and the King James Version, with a cross-reference graph">
+<meta property="og:image:alt" content="Lattice Datum: English, Greek, Latin, Hebrew and Syriac, with voice and a cross-reference graph">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Lattice Datum: Hebrew, Greek, Syriac and King James search with a cross-reference graph">
-<meta name="twitter:description" content="Search the Hebrew Bible, Greek New Testament, Syriac Peshitta and King James Version together, then walk the cross-reference graph around any verse, with centrality ranks and thematic communities.">
+<meta name="twitter:title" content="Lattice Datum: English, Greek, Latin, Hebrew and Syriac with voice and a cross-reference graph">
+<meta name="twitter:description" content="Read and search scripture in English, Greek, Latin, Hebrew and Syriac, hear any verse read aloud with voice mode, and walk the cross-reference graph around it.">
 <meta name="twitter:image" content="https://xmachinal.github.io/lattice-datum/og.jpg">
-<meta name="twitter:image:alt" content="Lattice Datum: Hebrew, Greek, Syriac and the King James Version, with a cross-reference graph">
+<meta name="twitter:image:alt" content="Lattice Datum: English, Greek, Latin, Hebrew and Syriac, with voice and a cross-reference graph">
 <meta name="theme-color" content="#5c2d82" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#140e1a" media="(prefers-color-scheme: dark)">
 <style>
   :root { --bg:#f6f1e8; --panel:#fffaf3; --fg:#2a1540; --mut:#5c4d68; --line:#e3d6c4; --acc:#5c2d82; --onfg:#ffffff; --accbg:#f3e8fb;
     --gold:#8a5d00; --goldbg:#f8e6b0; --goldfg:#2a1540; --sharebg:#f8e6b0; --sharefg:#2a1540; --sharebd:#8a5d00;
     --warn:#8a5a00; --warnbg:#fbf3dc; --err:#9f1239; --hi:#8a5d00;
-    --edge:#c4b3d4; --nodeStroke:#fffaf3; --text:#2a1540; --tipbg:#2a1540; --tipfg:#fbf6ee; --syr:#5c2d82; --orig:#3d2c4e; --link:#5c2d82;
+    --edge:#c4b3d4; --nodeStroke:#fffaf3; --text:#2a1540; --tipbg:#2a1540; --tipfg:#fbf6ee; --syr:#5c2d82; --orig:#3d2c4e; --lat:#5a3e16; --link:#5c2d82;
     --hop0:#a67c00; --hop1:#5c2d82; --hop2:#6d3f98; --hop3:#8a5d00; --hop4:#6e5488;
     --c1:#5c2d82; --c2:#a67c00; --c3:#6d28d9; --c4:#b45309; --c5:#4c1d6b;
     --c6:#92700a; --c7:#7e22ce; --c8:#9a3412; --c9:#581c87; --c10:#a16207; --cother:#5c5470; --cnone:#6e675e; }
@@ -36,7 +36,7 @@
     :root { --bg:#140e1a; --panel:#1d1426; --fg:#f7f1e6; --mut:#d4c6b4; --line:#3d314c; --acc:#e6c36a; --onfg:#24180c; --accbg:#342448;
       --gold:#e6c36a; --goldbg:#3a3014; --goldfg:#f8e7b8; --sharebg:#3a3014; --sharefg:#f8e7b8; --sharebd:#e6c36a;
       --warn:#f0d48a; --warnbg:#2c2614; --err:#fda4af; --hi:#e6c36a;
-      --edge:#6e5a86; --nodeStroke:#1d1426; --text:#f7f1e6; --tipbg:#f7f1e6; --tipfg:#241530; --syr:#e9d5ff; --orig:#e7d9c8; --link:#e6c36a;
+      --edge:#6e5a86; --nodeStroke:#1d1426; --text:#f7f1e6; --tipbg:#f7f1e6; --tipfg:#241530; --syr:#e9d5ff; --orig:#e7d9c8; --lat:#f0d7a2; --link:#e6c36a;
       --hop0:#e6c36a; --hop1:#e9d5ff; --hop2:#c084fc; --hop3:#f0d09a; --hop4:#9b87b8;
       --c1:#d4b4fc; --c2:#e6c36a; --c3:#c084fc; --c4:#f0b45a; --c5:#e9d5ff;
       --c6:#f5d98a; --c7:#b794f4; --c8:#f0a070; --c9:#d8b4fe; --c10:#e7c48a; --cother:#c4b8d4; --cnone:#b7adbe; }
@@ -48,7 +48,7 @@
   .heb { font-family:'SBL Hebrew','Ezra SIL','Noto Serif Hebrew','Noto Sans Hebrew','Taamey Frank CLM','Cardo','Times New Roman',serif; font-size:1.12em; }
   .grc { font-family:'SBL Greek','Gentium Plus','Gentium Book Plus','Noto Serif','Cardo','Times New Roman',serif; }
   .syr { font-family:'Noto Sans Syriac','Noto Sans Syriac Western','Noto Sans Syriac Eastern','Estrangelo Edessa','Serto Jerusalem','East Syriac Adiabene',serif; direction:rtl; unicode-bidi:isolate; font-size:1.08em; }
-  .en { font-family:Georgia,'Iowan Old Style','Palatino Linotype',Palatino,'Times New Roman',serif; }
+  .en, .lat { font-family:Georgia,'Iowan Old Style','Palatino Linotype',Palatino,'Times New Roman',serif; }
   header { padding:8px 16px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
   header h1 { font-size:17px; margin:0; letter-spacing:.2px; }
   header .sp { flex:1; }
@@ -84,9 +84,14 @@
   .refrow.nograph b { color:var(--mut); font-weight:normal; text-decoration:underline dashed; }
   .pv { display:block; unicode-bidi:plaintext; overflow:hidden; text-overflow:ellipsis; }
   .refrow .pv, .toprow .pv { white-space:nowrap; }
-  .pv.en { font-size:13.5px; }
+  .pv.en, .pv.lat { font-size:13.5px; }
+  .pv.lat { color:var(--lat); }
   .pv.heb, .pv.grc { color:var(--orig); font-size:14px; }
   .pv.syr { color:var(--syr); font-size:14px; }
+  button.pv { width:100%; margin:0; padding:1px 0; border:0; border-radius:4px; background:transparent; color:inherit; text-align:start; font-size:inherit; line-height:inherit; }
+  button.pv:hover { border-color:transparent; background:color-mix(in srgb, var(--goldbg) 70%, transparent); }
+  button.pv.speaking { background:var(--goldbg); box-shadow:inset 3px 0 0 var(--gold); }
+  button.pv:focus-visible { outline:2px solid var(--gold); outline-offset:1px; }
   .badge { display:inline-block; font-size:11px; padding:0 6px; border-radius:9px; border:1px solid var(--line); color:var(--mut); margin-left:4px; vertical-align:1px; }
   .swatch { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
   #graphwrap { display:flex; flex-direction:column; min-width:0; min-height:0; }
@@ -98,11 +103,12 @@
   #shareBtn { background:var(--sharebg); color:var(--sharefg); border-color:var(--sharebd); font-weight:600; padding:6px 12px; }
   #shareBtn:hover:not(:disabled) { border-color:var(--acc); }
   .share-status { color:var(--gold); font-weight:600; min-height:1.2em; }
-  #preview { padding:8px 14px; border-bottom:1px solid var(--line); background:var(--panel); max-height:13em; overflow:auto; }
+  #preview { padding:8px 14px; border-bottom:1px solid var(--line); background:var(--panel); max-height:18em; overflow:auto; }
   #preview.hl { background:var(--goldbg); box-shadow:inset 4px 0 0 var(--gold); }
   footer { padding:6px 16px; border-top:1px solid var(--line); background:var(--panel); color:var(--mut); font-size:12px; }
   #preview .pv { white-space:normal; font-size:15px; margin:2px 0; }
-  #preview .pv.en { font-size:15.5px; }
+  #preview .pv.en, #preview .pv.lat { font-size:15.5px; }
+  #stopSpeak:not(:disabled) { background:var(--acc); color:var(--onfg); border-color:var(--acc); font-weight:600; }
   #preview .meta { font-size:12px; color:var(--mut); margin-top:4px; }
   #legend { padding:4px 12px; font-size:12px; color:var(--mut); display:none; border-bottom:1px solid var(--line); background:var(--panel); }
   #legend span.it { margin-right:12px; white-space:nowrap; cursor:default; display:inline-block; }
@@ -147,9 +153,9 @@
       </div>
       <div id="searchBox">
         <div class="tabs" id="langTabs" title="Search one language, or all">
-          <button data-lang="all" class="on">All</button><button data-lang="heb">Hebrew</button><button data-lang="grc">Greek</button><button data-lang="syr">Syriac</button><button data-lang="en">English</button>
+          <button data-lang="all" class="on">All</button><button data-lang="heb">Hebrew</button><button data-lang="grc">Greek</button><button data-lang="lat">Latin</button><button data-lang="syr">Syriac</button><button data-lang="en">English</button>
         </div>
-        <input type="text" id="q" list="ac" placeholder="beginning · dabar · שָׁלוֹם · λόγος · ܐܒܘܢ · H7225 · John 3:16" autocomplete="off" spellcheck="false" aria-label="Search">
+        <input type="text" id="q" list="ac" placeholder="beginning · verbum · dabar · שָׁלוֹם · λόγος · ܐܒܘܢ · H7225 · John 3:16" autocomplete="off" spellcheck="false" aria-label="Search">
         <datalist id="ac"></datalist>
         <div class="row">
           <select id="which" title="Which original-language index to search (All / Hebrew / Greek tabs)">
@@ -162,7 +168,7 @@
           </select>
           <button id="loadSurface" title="surface.json.gz (7 MB) adds word → lemma rows to word searches">+ word→lemma data</button>
         </div>
-        <div class="hint" id="hint">Accents, points and case are ignored. A verse reference (John 3:16, Gen.1.1) jumps straight to it.</div>
+        <div class="hint" id="hint">Accents, points and case are ignored. A verse reference (John 3:16, Gen.1.1) jumps straight to it. Click a verse line to hear it.</div>
       </div>
     </div>
     <div id="sideBody">
@@ -182,7 +188,9 @@
     </div>
     <div id="versebar">
       <button type="button" id="shareBtn" disabled>Share this verse</button>
+      <button type="button" id="stopSpeak" disabled aria-pressed="false" aria-label="Stop reading aloud">Stop</button>
       <span id="shareStatus" class="share-status" role="status" aria-live="polite"></span>
+      <span id="voiceNote" class="share-status" role="status" aria-live="polite"></span>
     </div>
     <div id="preview"></div>
     <div id="legend"></div>
@@ -193,13 +201,14 @@
 <div id="tip"></div>
 <dialog id="about">
   <h2>About &amp; sources</h2>
-  <p>Lattice Datum searches the Hebrew Bible, the Greek New Testament, the Syriac Peshitta New Testament and the King James Version, and draws the cross-references around any verse. The texts and the graph run in this page. An anonymous counter may record a visit, a search, or a graph opening; the page does not wait on that request, and it sends no cookies or personal data.</p>
+  <p>Lattice Datum searches the Hebrew Bible, the Greek New Testament, the Clementine Latin Vulgate, the Syriac Peshitta New Testament and the King James Version, and draws the cross-references around any verse. Click a verse line to hear it read aloud by your device. The texts and the graph run in this page. An anonymous counter may record a visit, a search, a graph opening, or a read-aloud tap; the page does not wait on that request, and it sends no cookies or personal data.</p>
   <h3>Texts and data</h3>
   <ul>
     <li><b>Hebrew Bible:</b> Westminster Leningrad Codex (public domain) with morphology and lemmas from the <b>Open Scriptures Hebrew Bible</b> (OSHB/morphhb, CC BY 4.0). Hebrew verse numbers are mapped to English numbering with OSHB's VerseMap.</li>
     <li><b>Hebrew lexicon:</b> <b>HebrewLexicon</b> by Open Scriptures (HebrewStrong.xml, CC BY 4.0), used for Strong's glosses and transliteration.</li>
     <li><b>Greek New Testament:</b> <b>unfoldingWord Greek New Testament</b> (UGNT, CC BY-SA 4.0) from Door43.</li>
     <li><b>Syriac New Testament:</b> British and Foreign Bible Society 1905 <b>Peshitta</b> (public domain), as distributed in CrossWire's SWORD module "Peshitta" (DistributionLicense: Public Domain; courtesy John Richards). Consonantal text, word-form search only.</li>
+    <li><b>Latin:</b> <b>Clementine Vulgate</b> (public domain), from the chapter files in <b>brain-fuel/bible</b>. Verses sit on King James numbers; where the Vulgate numbering differs, the alignment follows STEPBible's TVTMS (CC BY 4.0, Tyndale House, Cambridge). Ten King James verses have no verse of their own in this edition.</li>
     <li><b>English:</b> <b>King James Version</b> (public domain), from the thiagobodruk/bible JSON edition.</li>
     <li><b>Cross-references:</b> <b>OpenBible.info</b> cross-reference data (CC BY), kept where at least 2 users voted for the link.</li>
     <li><b>Centrality and communities:</b> computed for this project on the range-free OpenBible graph (degree, betweenness, harmonic closeness, combined rank; Louvain communities). Method and labels: <code>docs/centrality_report_range_free.md</code>.</li>
@@ -207,7 +216,7 @@
   </ul>
   <p class="mut">Full license details: <code>DATA_LICENSES.md</code>. The code is MIT-licensed (<code>LICENSE</code>).</p>
   <h3>Keyboard</h3>
-  <ul><li><kbd>/</kbd> focus the search box · <kbd>Esc</kbd> clear the search or close this panel · <kbd>Alt</kbd>+<kbd>←</kbd> previous verse</li></ul>
+  <ul><li><kbd>/</kbd> focus the search box · <kbd>Esc</kbd> clear the search or close this panel · <kbd>Alt</kbd>+<kbd>←</kbd> previous verse · <kbd>Enter</kbd> on a verse line reads it aloud</li></ul>
   <h3>Fonts</h3>
   <p class="mut">Hebrew: SBL Hebrew, Ezra SIL, Noto Serif Hebrew… · Greek: SBL Greek, Gentium Plus, Noto Serif… · Syriac: Noto Sans Syriac, Estrangelo Edessa, Serto Jerusalem… (whichever is installed; nothing is downloaded).</p>
   <p id="aboutStatus" class="mut"></p>
@@ -222,8 +231,8 @@ const LAYOUT_ITERS = 220;       // force-layout iterations (hand-written, capped
 const FILES = { lemma: 'lemma_index', strongs: 'strongs_index', morph: 'morph_index', prefix: 'prefix_trie', verse_surface: 'verse_surface',
   heb_surface: 'heb_surface_index', heb_forms: 'heb_form_strongs', heb_words: 'heb_lemma_words', greek_words: 'greek_words',
   translit: 'translit_index', versemap: 'heb_versemap', syr_text: 'syr_verse_text', syr_surface: 'syr_surface_index',
-  syr_links: 'syr_greek_links', kjv: 'kjv', centrality: 'centrality', surface: 'surface' };
-const FIRST = ['verse_surface', 'kjv', 'syr_text', 'versemap'];   // needed for the first graph + previews
+  syr_links: 'syr_greek_links', kjv: 'kjv', vulgate: 'vulgate', centrality: 'centrality', surface: 'surface' };
+const FIRST = ['verse_surface', 'kjv', 'vulgate', 'syr_text', 'versemap'];   // needed for the first graph + previews
 const LAZY = new Set(['surface']);   // surface.json.gz (word id -> word object) is ~7 MB gz / 57 MB JSON: load only on request
 const RESULT_KEYS = 60, RESULT_REFS = 600, HISTORY_MAX = 30;
 
@@ -302,6 +311,7 @@ function updateStatus() {
   const parts = [];
   parts.push(state.adj ? `${Object.keys(state.adj).length.toLocaleString()} verses with cross-refs` : '<span class="err">cross-refs not loaded</span>');
   if (usable('kjv')) parts.push(`KJV ${n('kjv').toLocaleString()}`);
+  if (usable('vulgate')) parts.push(`Latin ${n('vulgate').toLocaleString()}`);
   if (usable('verse_surface')) parts.push(`Hebrew + Greek ${n('verse_surface').toLocaleString()}`);
   if (usable('syr_text')) parts.push(`Syriac ${n('syr_text').toLocaleString()}`);
   const pending = Object.keys(FILES).filter(k => !state.idx[k] && !LAZY.has(k) && !failed.includes(FILES[k]));
@@ -329,7 +339,7 @@ async function init() {
   updateStatus();
   if (state.adj) {
     const want = state.pendingRef;
-    const known = !!(state.adj[want] || enText(want) || (state.idx.verse_surface || {})[want] || syrText(want));
+    const known = !!(state.adj[want] || enText(want) || latText(want) || (state.idx.verse_surface || {})[want] || syrText(want));
     if (!known) state.openedFromShare = false;
     focusVerse(known ? want : 'John.3.16', false);
   }
@@ -378,6 +388,7 @@ function syriacSearch(raw, exact, pref) {
 function rowLang(label, kind) {
   if (kind === 'Syriac word') return 'syr';
   if (kind === 'English') return 'en';
+  if (kind === 'Latin') return 'lat';
   if (/[\u0590-\u05FF]/.test(label) || /^H\d/.test(label) || (kind === 'morph' && /^[HA]/.test(label))) return 'heb';
   if (/[\u0370-\u03FF\u1F00-\u1FFF]/.test(label) || /^G\d/.test(label) || (kind === 'morph' && /^Gr/.test(label))) return 'grc';
   return kind === 'lemma' ? 'heb' : 'all';
@@ -528,6 +539,39 @@ function englishSearch(raw, exact, pref) {
   if (ph.length) exact.push(row(`“${phrase}”`, ph, 'English phrase'));
   if (both.length) exact.push(row(ws.join(' + '), both, 'English, all words'));
 }
+// ---------- Latin (Clementine Vulgate) ----------
+const latText = ref => (state.idx.vulgate || {})[ref] || '';
+const latFold = s => s.toLowerCase().replace(/[’']/g, '').replace(/æ/g, 'ae').replace(/œ/g, 'oe').normalize('NFD').replace(/\p{M}/gu, '');
+const latTokens = s => (latFold(s).match(/[a-z]+/g) || []);
+function latinMap() {
+  if (!state.norm.lat) {
+    const m = new Map();
+    for (const ref of canonSort(Object.keys(state.idx.vulgate || {}))) {
+      for (const w of new Set(latTokens(state.idx.vulgate[ref]))) { let a = m.get(w); if (!a) m.set(w, a = []); a.push(ref); }
+    }
+    state.norm.lat = m;
+  }
+  return state.norm.lat;
+}
+function latinSearch(raw, exact, pref) {
+  if (!usable('vulgate')) return;
+  const ws = latTokens(raw); if (!ws.length) return;
+  const m = latinMap(), row = (label, refs, note = 'Latin · Vulgate') => [label, `${note} · ${refs.length} verses`, refs, 'Latin'];
+  if (ws.length === 1) {
+    const w = ws[0];
+    if (m.get(w)) exact.push(row(w, m.get(w)));
+    const p = [];
+    for (const [k, refs] of m) if (k !== w && k.startsWith(w)) p.push(row(k, refs));
+    pref.push(...p.sort((a, b) => b[2].length - a[2].length).slice(0, RESULT_KEYS));
+    return;
+  }
+  const sets = ws.map(w => new Set(m.get(w) || []));
+  const both = [...sets[0]].filter(r => sets.every(s => s.has(r)));
+  const phrase = ws.join(' ');
+  const ph = both.filter(r => latTokens(latText(r)).join(' ').includes(phrase));
+  if (ph.length) exact.push(row(`“${phrase}”`, ph, 'Latin phrase'));
+  if (both.length) exact.push(row(ws.join(' + '), both, 'Latin, all words'));
+}
 // Syriac -> Greek statistical hints (src/build_syr_links.py)
 function syrLinks(form) {
   const l = (state.idx.syr_links || {})[form]; if (!l) return '';
@@ -543,7 +587,7 @@ function runSearch() {
   noteSearch(q);
   const ref = parseRef(raw);
   if (ref && state.adj) {
-    if (state.adj[ref] || enText(ref)) {
+    if (state.adj[ref] || enText(ref) || latText(ref)) {
       const row = addKeyRow(`Go to ${ref}`, state.adj[ref] ? `${state.adj[ref].length} cross-refs` : 'no cross-refs', () => focusVerse(ref));
       showRefs(ref, 'verse', [ref], row);
     } else mutRow(`${esc(ref)} is not in this dataset.`);
@@ -569,6 +613,13 @@ function runSearch() {
     if (L === 'en' && (isHebrew(raw) || /[\u0370-\u03FF\u1F00-\u1FFF]/.test(raw))) { mutRow('English tab: type English words (KJV), e.g. beginning, living water.'); return; }
     if (!/\d/.test(raw)) englishSearch(raw, enEx, enPr);   // H7225, G26, morph codes: not English
     if (L === 'en') { show([...enEx, ...enPr].slice(0, RESULT_KEYS)); return; }
+  }
+  // Latin
+  const latEx = [], latPr = [];
+  if (L === 'lat' || L === 'all') {
+    if (L === 'lat' && (isHebrew(raw) || isSyriac(raw) || /[\u0370-\u03FF\u1F00-\u1FFF]/.test(raw))) { mutRow('Latin tab: type Latin words, e.g. principium, verbum, lux.'); return; }
+    if (!/\d/.test(raw)) latinSearch(raw, latEx, latPr);
+    if (L === 'lat') { show([...latEx, ...latPr].slice(0, RESULT_KEYS)); return; }
   }
   // Hebrew script / transliteration
   const lexExact = [], lexPref = [];
@@ -630,16 +681,17 @@ function runSearch() {
   const rest = [...lexPref, ...pref.sort((a, b) => b[2].length - a[2].length)].filter(langOK);
   // a close transliteration hit (shalom, amen) outranks the same word inside an English verse (Jehovah-shalom)
   const lexFirst = L === 'all' && lexExact.length && translitStrong(raw);
-  const head = lexFirst ? [...ex2, ...enEx] : [...enEx, ...ex2];
-  show([...head, ...rest, ...enPr].slice(0, RESULT_KEYS), head.length > 0);
+  const head = lexFirst ? [...ex2, ...enEx, ...latEx] : [...enEx, ...latEx, ...ex2];
+  show([...head, ...rest, ...enPr, ...latPr].slice(0, RESULT_KEYS), head.length > 0);
 }
 // a transliteration that matches a lexicon entry closely (so 'amen' or 'messiah' keep their Hebrew rows next to English)
 const translitStrong = raw => usable('translit') && skelVariants(raw).some(v => (state.idx.translit[v] || []).some(id => lev(vowelForm(raw), (lexInfo(id) || {}).k || '') <= 1));
 function searchHelp() {
   return {
-    all: 'Type English (KJV), Hebrew or Greek words, a transliteration (dabar, logos), Syriac letters, a Strong\'s number (H7225, G26) or a reference (John 3:16).',
+    all: 'Type English (KJV), Latin (Vulgate), Hebrew or Greek words, a transliteration (dabar, logos), Syriac letters, a Strong\'s number (H7225, G26) or a reference (John 3:16).',
     heb: 'Hebrew letters (with or without points), a transliteration (dabar, shalom, chesed), H-numbers, lemmas or morph codes.',
     grc: 'Greek words (accents optional), a transliteration (logos, agape), G-numbers, lemmas or morph codes.',
+    lat: 'Latin words from the Clementine Vulgate (principium, verbum, lux). Several words find verses with all of them.',
     syr: 'Syriac letters, e.g. ܐܒܘܢ. Word forms from the 1905 Peshitta NT; the Greek hints are statistical.',
     en: 'English words from the KJV. Several words find verses with all of them; the exact phrase comes first.',
   }[state.lang];
@@ -659,18 +711,143 @@ function addKeyRow(label, note, onclick, stat, kind) {
 // ---------- verse text helpers ----------
 const isNT = ref => (BOOK_NO[ref.split('.')[0]] ?? 0) >= 39;
 const words = (s, n) => { const w = s.split(/\s+/); return w.length > n ? w.slice(0, n).join(' ') + ' …' : s; };
-function verseLines(ref, n) {   // [[class, text]]: English first, then Hebrew/Greek, then Syriac
+const LINE_META = { en: ['en', 'English'], heb: ['he', 'Hebrew'], grc: ['grc', 'Greek'], lat: ['la', 'Latin'], syr: ['syc', 'Syriac'] };
+const VOICE_PREFS = {
+  en: ['en-US', 'en-GB', 'en-AU', 'en'],
+  grc: ['el-GR', 'el', 'grc'],
+  lat: ['la', 'it-IT', 'it', 'es', 'pt', 'ro', 'fr', 'ca'],
+  heb: ['he-IL', 'he', 'iw'],
+  syr: ['syr', 'arc'],
+};
+const VOICE_IDEAL = { en: ['en'], grc: ['el', 'grc', 'gr'], lat: ['la'], heb: ['he', 'iw'], syr: ['syr', 'arc'] };
+const NEAR_NAME = { it: 'Italian', es: 'Spanish', pt: 'Portuguese', ro: 'Romanian', fr: 'French', ca: 'Catalan' };
+let speakGen = 0;
+function voiceLangOf(v) { return (v.lang || '').toLowerCase().replace(/_/g, '-'); }
+function safeVoices() { try { return (window.speechSynthesis && speechSynthesis.getVoices()) || []; } catch (e) { return []; } }
+function findVoice(prefs) {
+  const voices = safeVoices();
+  for (const pref of prefs) {
+    const p = pref.toLowerCase();
+    const exact = voices.find(v => voiceLangOf(v) === p);
+    if (exact) return exact;
+    const prefix = voices.find(v => voiceLangOf(v).startsWith(p + '-') || (p.length <= 3 && voiceLangOf(v).split('-')[0] === p));
+    if (prefix) return prefix;
+  }
+  return null;
+}
+function voiceNote(msg) { const el = $('voiceNote'); if (el) el.textContent = msg || ''; }
+function setSpeaking(btn, on) {
+  document.querySelectorAll('button.pv.speaking').forEach(b => { if (b !== btn) b.classList.remove('speaking'); });
+  if (btn) btn.classList.toggle('speaking', !!on);
+  const stop = $('stopSpeak');
+  if (stop) { stop.disabled = !on; stop.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+}
+function stopSpeaking() {
+  speakGen++;
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* already stopped */ }
+  setSpeaking(null, false);
+}
+function readAloud(btn, cls, text, ref) {
+  const gen = ++speakGen;
+  const name = (LINE_META[cls] || ['', 'this language'])[1];
+  try { hitStat(STAT_KEYS.voice); } catch (e) { /* counter is optional */ }
+  try {
+    if (!text) return;
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') {
+      setSpeaking(null, false);
+      voiceNote('Reading aloud is not available in this browser.');
+      return;
+    }
+    const synth = window.speechSynthesis;
+    const voices = safeVoices();
+    const hadVoices = voices.length > 0;
+    const voice = findVoice(VOICE_PREFS[cls] || ['en']);
+    if (voices.length && !voice) {
+      try { synth.cancel(); } catch (e) { /* nothing was speaking */ }
+      setSpeaking(null, false);
+      voiceNote('No voice for this language on your device.');
+      return;
+    }
+    if (synth.speaking || synth.pending) { try { synth.cancel(); } catch (e) { /* start the new line anyway */ } }
+    const spoken = text.replace(/[\[\]]/g, '');
+    const u = new SpeechSynthesisUtterance(spoken);
+    if (voice) {
+      u.voice = voice;
+      u.lang = voice.lang || VOICE_PREFS[cls][0];
+      const primary = voiceLangOf(voice).split('-')[0];
+      voiceNote((VOICE_IDEAL[cls] || []).includes(primary) ? `Reading ${ref} in ${name}.` : `No ${name} voice on this device; using ${NEAR_NAME[primary] || voice.lang}.`);
+    } else {
+      u.lang = (VOICE_PREFS[cls] && VOICE_PREFS[cls][0]) || 'en';
+      voiceNote(`Reading ${ref} in ${name}.`);
+    }
+    u.onend = () => { if (gen === speakGen) setSpeaking(null, false); };
+    u.onerror = ev => {
+      if (gen !== speakGen) return;
+      const err = (ev && ev.error) || '';
+      setSpeaking(null, false);
+      if (err === 'canceled' || err === 'interrupted') return;
+      if (err === 'not-allowed') voiceNote('Reading aloud was blocked by the browser.');
+      else if (!hadVoices || err === 'language-unavailable' || err === 'voice-unavailable' || err === 'synthesis-unavailable') voiceNote('No voice for this language on your device.');
+      else voiceNote('Could not read this verse aloud.');
+    };
+    setSpeaking(btn, true);
+    synth.speak(u);
+    try { if (synth.paused) synth.resume(); } catch (e) { /* resume is a hint, not required */ }
+    setTimeout(() => { try { if (gen === speakGen && synth.paused) synth.resume(); } catch (e) { /* ignore */ } }, 250);
+  } catch (e) {
+    setSpeaking(null, false);
+    voiceNote('Could not read this verse aloud.');
+  }
+}
+function primeVoices() {
+  try {
+    if (!window.speechSynthesis) return;
+    speechSynthesis.getVoices();
+    speechSynthesis.addEventListener('voiceschanged', () => { try { speechSynthesis.getVoices(); } catch (e) { /* ignore */ } });
+  } catch (e) { /* this browser has no speech */ }
+}
+function verseLines(ref, n) {   // English, then Hebrew or Greek, then Latin, then Syriac
   const out = [];
-  const en = enText(ref); if (en) out.push(['en', n ? words(en, n + 8) : en]);
-  const o = n ? preview(ref, n) : preview(ref, 1e9); if (o) out.push([isNT(ref) ? 'grc' : 'heb', o]);
-  const sy = syrText(ref); if (sy) out.push(['syr', n ? words(sy, n) : sy]);
+  const en = enText(ref);
+  if (en) out.push({ cls: 'en', full: en, display: n ? words(en, n + 8) : en });
+  const origCls = isNT(ref) ? 'grc' : 'heb';
+  const orig = preview(ref, 1e9);
+  if (orig) out.push({ cls: origCls, full: orig, display: n ? preview(ref, n) : orig });
+  const la = latText(ref);
+  if (la) out.push({ cls: 'lat', full: la, display: n ? words(la, n + 8) : la });
+  else if (en || orig) out.push({ note: 'No separate verse in the Clementine Vulgate.' });
+  const sy = syrText(ref);
+  if (sy) out.push({ cls: 'syr', full: sy, display: n ? words(sy, n) : sy });
   return out;
 }
-function appendLines(box, ref, n) {
-  for (const [cls, t] of verseLines(ref, n)) {
-    const s = document.createElement('span'); s.className = `pv ${cls}`; s.dir = cls === 'en' ? 'ltr' : 'auto'; s.textContent = t;
-    s.lang = { en: 'en', heb: 'he', grc: 'grc', syr: 'syc' }[cls];
-    box.appendChild(s);
+function lineButton(cls, display, full, ref) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = `pv ${cls}`;
+  const [lang, name] = LINE_META[cls];
+  b.lang = lang;
+  b.dir = cls === 'en' || cls === 'lat' ? 'ltr' : 'auto';
+  b.textContent = display;
+  b.setAttribute('aria-label', `Read ${ref} in ${name}`);
+  b.onclick = () => readAloud(b, cls, full, ref);
+  return b;
+}
+function plainLine(cls, display) {
+  const s = document.createElement('span');
+  s.className = `pv ${cls}`;
+  s.dir = cls === 'en' || cls === 'lat' ? 'ltr' : 'auto';
+  s.lang = LINE_META[cls][0];
+  s.textContent = display;
+  return s;
+}
+function appendLines(box, ref, n, interactive = true) {
+  for (const line of verseLines(ref, n)) {
+    if (line.note) {
+      const s = document.createElement('span'); s.className = 'pv mut'; s.textContent = line.note;
+      box.appendChild(s);
+      continue;
+    }
+    box.appendChild(interactive ? lineButton(line.cls, line.display, line.full, ref) : plainLine(line.cls, line.display));
   }
 }
 const cent = ref => { const c = state.idx.centrality; const x = c && c.verses[ref]; return x ? { deg: x[0], btw: x[1], clo: x[2], score: x[3], rank: x[4], comm: x[5] } : null; };
@@ -712,10 +889,10 @@ $('loadSurface').onclick = async () => {
   updateStatus(); runSearch();
 };
 function setLang(lang) {
-  state.lang = ['all', 'heb', 'grc', 'syr', 'en'].includes(lang) ? lang : 'all';
+  state.lang = ['all', 'heb', 'grc', 'lat', 'syr', 'en'].includes(lang) ? lang : 'all';
   document.querySelectorAll('#langTabs button').forEach(x => x.classList.toggle('on', x.dataset.lang === state.lang));
   $('q').dir = state.lang === 'syr' || state.lang === 'heb' ? 'auto' : '';
-  $('which').disabled = state.lang === 'syr' || state.lang === 'en';
+  $('which').disabled = state.lang === 'syr' || state.lang === 'en' || state.lang === 'lat';
 }
 document.querySelectorAll('#langTabs button').forEach(b => b.onclick = () => { setLang(b.dataset.lang); runSearch(); $('q').focus(); });
 let searchTimer;
@@ -736,7 +913,7 @@ function listRow(box, ref, rankText, extra) {
   d.innerHTML = '<span class="rk"></span><span><b></b> <span class="mut"></span></span>';
   d.querySelector('.rk').textContent = rankText; d.querySelector('b').textContent = ref; d.querySelector('.mut').innerHTML = extra || '';
   const t = document.createElement('span'); t.style.gridColumn = '2'; t.style.minWidth = '0';
-  const en = enText(ref); if (en) { const s = document.createElement('span'); s.className = 'pv en'; s.textContent = en; t.appendChild(s); } else appendLines(t, ref, 14);
+  const en = enText(ref); if (en) t.appendChild(lineButton('en', en, en, ref)); else appendLines(t, ref, 14);
   d.appendChild(t); d.onclick = () => focusVerse(ref);
   box.appendChild(d);
 }
@@ -885,7 +1062,7 @@ function focusVerse(ref, push = true) {
     state.focus = null;
     $('gmsg').className = ''; $('gmsg').textContent = `${ref} has no cross-references in this dataset.`;
     $('svg').innerHTML = ''; $('legend').style.display = 'none';
-    if (enText(ref) || preview(ref) || syrText(ref)) paintPreview(ref);
+    if (enText(ref) || latText(ref) || preview(ref) || syrText(ref)) paintPreview(ref);
     else { $('preview').innerHTML = ''; $('preview').classList.remove('hl'); }
     $('focusLabel').textContent = ref + hebNote(ref);
     syncHash();
@@ -957,7 +1134,7 @@ function render() {
     tip.children[1].textContent = `· ${state.adj[v].length} cross-refs · ${g.dist.get(v)} hop${g.dist.get(v) === 1 ? '' : 's'}`;
     const c = cent(v);
     if (c) tip.insertAdjacentHTML('beforeend', `<span class="pv">rank #${c.rank.toLocaleString()} · ${swatch(c.comm)}C${c.comm} ${c.comm <= 10 ? esc(commLabel(c.comm, true)) : ''}</span>`);
-    appendLines(tip, v, 18);
+    appendLines(tip, v, 18, false);
     tip.style.display = 'block';
     if (!labelAll && v !== state.focus) { const i = pos.id.get(v); hovLabel = el('text', { x: pos.x[i] + radius(v) + 2, y: pos.y[i] + 3 }); hovLabel.textContent = v; gT.appendChild(hovLabel); }
   };
@@ -1093,10 +1270,12 @@ function shareVerse() {
   copied();
 }
 $('shareBtn').onclick = shareVerse;
+$('stopSpeak').onclick = stopSpeaking;
+primeVoices();
 
 // ---------- anonymous usage counts (Abacus). Never awaited; a miss changes nothing. ----------
 const STAT_NS = 'xmachinal.github.io';
-const STAT_KEYS = { visit: 'lattice-datum-visits', search: 'lattice-datum-searches', graph: 'lattice-datum-graph-opens' };
+const STAT_KEYS = { visit: 'lattice-datum-visits', search: 'lattice-datum-searches', graph: 'lattice-datum-graph-opens', voice: 'lattice-datum-voice-taps' };
 let lastCountedSearch = '', searchCountTimer;
 function noteSearch(q) {
   clearTimeout(searchCountTimer);

@@ -13,6 +13,7 @@ the attributions.
 | OpenBible.info cross-references (2016-02-01), https://www.openbible.info/labs/cross-references/ | Cross-reference graph | CC BY | "OpenBible.info" |
 | Syriac Peshitta NT: British and Foreign Bible Society 1905 edition, distributed by CrossWire Bible Society as SWORD module `Peshitta` v2.0, https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Peshitta.zip | Syriac verse text and word index | Public domain (module `.conf`: `DistributionLicense=Public Domain`, "Public Domain. Courtesy John Richards.") | "Peshitta, British and Foreign Bible Society 1905; SWORD module by CrossWire Bible Society" (courtesy, not required) |
 | King James Version (via `thiagobodruk/bible` `en_kjv.json`, https://github.com/thiagobodruk/bible) | English verse text and English search; verse text quoted in the centrality reports | Public domain (in the UK the KJV is under Crown letters patent) | — |
+| Clementine Vulgate (1592), Latin text as arranged in https://github.com/brain-fuel/bible `bible/ot` and `bible/nt` | Latin verse text and Latin search (`vulgate`) | Text public domain. Verses that differ from King James numbering follow STEPBible TVTMS (https://github.com/STEPBible/STEPBible-Data), CC BY 4.0, Tyndale House, Cambridge | "Clementine Vulgate (public domain). Verse alignment where it differs from the King James Version: STEPBible TVTMS, CC BY 4.0, Tyndale House, Cambridge." |
 
 Which `data/` files inherit which license:
 
@@ -27,6 +28,7 @@ Which `data/` files inherit which license:
 | `syr_verse_text`, `syr_surface_index` | CrossWire 1905 Peshitta | Public domain |
 | `syr_greek_links` | Peshitta (public domain) × UGNT Strong's numbers (statistical co-occurrence) | CC BY-SA 4.0 (derived from UGNT) |
 | `kjv` | King James Version | Public domain |
+| `vulgate` | Clementine Vulgate text; TVTMS alignment where the verse numbers differ | Public domain text; the alignment is CC BY 4.0, so treat this file as CC BY 4.0 |
 | `centrality` | computed from the OpenBible graph; community labels written for this project | CC BY (OpenBible attribution) |
 | `data/js/*.js` | byte-for-byte base64 copies of the files above | same as the matching `.json.gz` |
 
